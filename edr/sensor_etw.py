@@ -330,6 +330,8 @@ class ETWSysmonSensor:
             return
         proc_name = os.path.basename(image_lower)
         cmdline = data.get("CommandLine", "") or image
+        if "windows-ai-edr\\gui.py" in cmdline.lower() or "get-authenticodesignature" in cmdline.lower() or "microsoft-windows-sysmon/operational" in cmdline.lower():
+            return
         parent_image = data.get("ParentImage", "")
         parent_name = os.path.basename(parent_image).lower()
         ppid = self._safe_pid(data.get("ParentProcessId", "0"))
@@ -414,6 +416,8 @@ class ETWSysmonSensor:
         if data.get("Initiated", "").lower() != "true":
             return
         pid = self._safe_pid(data.get("ProcessId", "0"))
+        if pid == SELF_PID:
+            return
         image = data.get("Image", "")
         image_lower = image.lower()
         proc_name = os.path.basename(image_lower)
@@ -448,6 +452,8 @@ class ETWSysmonSensor:
 
     def _handle_injection_or_lsass(self, event_id: int, data: Dict[str, str]) -> None:
         src_pid = self._safe_pid(data.get("SourceProcessId", "0"))
+        if src_pid == SELF_PID:
+            return
         src_image = data.get("SourceImage", "")
         src_name = os.path.basename(src_image).lower()
         tgt_image = data.get("TargetImage", "")
@@ -491,6 +497,8 @@ class ETWSysmonSensor:
 
     def _handle_file_create_sysmon(self, data: Dict[str, str]) -> None:
         pid = self._safe_pid(data.get("ProcessId", "0"))
+        if pid == SELF_PID:
+            return
         image = data.get("Image", "")
         proc_name = os.path.basename(image).lower()
         target = data.get("TargetFilename", "")
@@ -548,6 +556,8 @@ class ETWSysmonSensor:
 
     def _handle_dns_query(self, data: Dict[str, str]) -> None:
         pid = self._safe_pid(data.get("ProcessId", "0"))
+        if pid == SELF_PID:
+            return
         image = data.get("Image", "")
         image_lower = image.lower()
         proc_name = os.path.basename(image_lower)
