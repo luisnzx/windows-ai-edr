@@ -136,6 +136,14 @@ SUSPICIOUS_DNS_DOMAINS = (
 BENIGN_BROWSER_NAMES = {"chrome.exe", "msedge.exe", "firefox.exe", "brave.exe", "opera.exe"}
 
 
+def _is_untrusted_path(image_lower: str) -> bool:
+    if not any(p in image_lower for p in UNTRUSTED_EXEC_PATHS):
+        return False
+    if "\\programdata\\microsoft\\windows defender\\" in image_lower:
+        return False
+    return True
+
+
 def _is_external_ip(ip: str) -> bool:
     if not ip:
         return False
@@ -374,31 +382,30 @@ class ETWSysmonSensor:
                 )
             return
 
-        # 3. Patrones de ataque/evasión en línea de comandos (excluyendo navegadores con URLs normales)
-        matched = (
-            [p.pattern for p in EXTENDED_CMD_PATTERNS if p.search(cmdline)]
-            if proc_name not in BENIGN_BROWSER_NAMES
-            else []
-        )
-        if matched:
-            if self._should_emit(f"cmd:{pid}:{proc_name}"):
-                self.on_event(
-                    TelemetryEvent(
-                        event_type="LOLBIN_EXEC",
-                        pid=pid,
-                        process_name=proc_name,
-                        cmdline=cmdline,
-                        details=(
-                            f"Ejecución sospechosa en '{proc_name}' (PID {pid}, padre={parent_name}): "
-                            f"{', '.join(matched[:4])}"
-                        ),
-                        severity="critical" if proc_name in {"vssadmin.exe", "wevtutil.exe", "bcdedit.exe"} else "high",
+        # 3. Patrones de ataque/evasión en línea de comandos (solo en LOLBins, no en git/updaters/navegadores)
+        if proc_name in EXTENDED_LOLBINS:
+            matched = [p.pattern for p in EXTENDED_CMD_PATTERNS if p.search(cmdline)]
+            if parent_name == "antigravity ide.exe":
+                matched = [m for m in matched if "windowstyle" not in m.lower()]
+            if matched:
+                if self._should_emit(f"cmd:{pid}:{proc_name}"):
+                    self.on_event(
+                        TelemetryEvent(
+                            event_type="LOLBIN_EXEC",
+                            pid=pid,
+                            process_name=proc_name,
+                            cmdline=cmdline,
+                            details=(
+                                f"Ejecución sospechosa en '{proc_name}' (PID {pid}, padre={parent_name}): "
+                                f"{', '.join(matched[:4])}"
+                            ),
+                            severity="critical" if proc_name in {"vssadmin.exe", "wevtutil.exe", "bcdedit.exe"} else "high",
+                        )
                     )
-                )
-            return
+                return
 
         # 4. Ejecución de cualquier binario desde rutas de riesgo (Downloads, Temp, Public, ProgramData)
-        if any(p in image_lower for p in UNTRUSTED_EXEC_PATHS):
+        if _is_untrusted_path(image_lower):
             if self._should_emit(f"untrusted:{image_lower}", cooldown=60.0):
                 sig = _check_authenticode(image)
                 if sig != "Valid":
@@ -433,7 +440,7 @@ class ETWSysmonSensor:
             return
 
         is_lolbin = proc_name in EXTENDED_LOLBINS
-        is_untrusted = any(p in image_lower for p in UNTRUSTED_EXEC_PATHS)
+        is_untrusted = _is_untrusted_path(image_lower)
         is_bad_port = dest_port in SUSPICIOUS_PORTS and proc_name not in BENIGN_BROWSER_NAMES
 
         if is_lolbin or is_untrusted or is_bad_port:
