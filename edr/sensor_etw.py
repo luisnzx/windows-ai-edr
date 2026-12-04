@@ -374,8 +374,12 @@ class ETWSysmonSensor:
                 )
             return
 
-        # 3. Patrones de ataque/evasión en línea de comandos (en LOLBins o cualquier proceso)
-        matched = [p.pattern for p in EXTENDED_CMD_PATTERNS if p.search(cmdline)]
+        # 3. Patrones de ataque/evasión en línea de comandos (excluyendo navegadores con URLs normales)
+        matched = (
+            [p.pattern for p in EXTENDED_CMD_PATTERNS if p.search(cmdline)]
+            if proc_name not in BENIGN_BROWSER_NAMES
+            else []
+        )
         if matched:
             if self._should_emit(f"cmd:{pid}:{proc_name}"):
                 self.on_event(
