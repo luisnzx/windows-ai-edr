@@ -54,7 +54,7 @@
         <TargetObject condition="contains">\Winlogon\Shell</TargetObject>
         <TargetObject condition="contains">\Winlogon\Userinit</TargetObject>
         <TargetObject condition="contains">\Image File Execution Options\</TargetObject>
-        <TargetObject condition="contains">\CurrentControlSet\Services\</TargetObject>
+        <TargetObject condition="end with">\ImagePath</TargetObject>
       </RegistryEvent>
     </RuleGroup>
 

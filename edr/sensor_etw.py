@@ -91,8 +91,15 @@ PERSISTENCE_REG_KEYS = (
     "\\winlogon\\shell",
     "\\winlogon\\userinit",
     "\\image file execution options\\",
-    "\\currentcontrolset\\services\\",
 )
+
+SELF_PID = os.getpid()
+IGNORED_SYSTEM_IMAGES = {
+    "c:\\windows\\sysmon64.exe",
+    "c:\\windows\\sysmon.exe",
+    "c:\\windows\\system32\\svchost.exe",
+    "c:\\windows\\system32\\services.exe",
+}
 
 ANALYZABLE_DROP_EXTS = {
     ".exe",
@@ -314,13 +321,15 @@ class ETWSysmonSensor:
     def _handle_process_create(self, data: Dict[str, str]) -> None:
         pid = self._safe_pid(data.get("ProcessId", "0"))
         image = data.get("Image", "")
-        proc_name = os.path.basename(image).lower()
+        image_lower = image.lower()
+        if pid == SELF_PID or image_lower in IGNORED_SYSTEM_IMAGES:
+            return
+        proc_name = os.path.basename(image_lower)
         cmdline = data.get("CommandLine", "") or image
         parent_image = data.get("ParentImage", "")
         parent_name = os.path.basename(parent_image).lower()
         ppid = self._safe_pid(data.get("ParentProcessId", "0"))
         user = data.get("User", "")
-        image_lower = image.lower()
 
         # 1. Suplantación de binarios críticos de Windows fuera de System32/Windows
         if proc_name in SYSTEM_PROTECTED_NAMES:
@@ -505,14 +514,20 @@ class ETWSysmonSensor:
     def _handle_registry_persistence(self, data: Dict[str, str]) -> None:
         pid = self._safe_pid(data.get("ProcessId", "0"))
         image = data.get("Image", "")
-        proc_name = os.path.basename(image).lower()
+        image_lower = image.lower()
+        proc_name = os.path.basename(image_lower)
         target_obj = data.get("TargetObject", "")
+        target_lower = target_obj.lower()
         details_val = data.get("Details", "")
 
-        if any(k in target_obj.lower() for k in PERSISTENCE_REG_KEYS):
-            if "\\windows\\system32\\svchost.exe" in image.lower():
-                return
-            if self._should_emit(f"reg:{pid}:{target_obj.lower()}", cooldown=45.0):
+        if pid == SELF_PID or image_lower in IGNORED_SYSTEM_IMAGES:
+            return
+
+        is_service_imagepath = "\\currentcontrolset\\services\\" in target_lower and target_lower.endswith("\\imagepath")
+        is_persistence_key = any(k in target_lower for k in PERSISTENCE_REG_KEYS)
+
+        if is_persistence_key or is_service_imagepath:
+            if self._should_emit(f"reg:{pid}:{target_lower}", cooldown=45.0):
                 self.on_event(
                     TelemetryEvent(
                         event_type="REGISTRY_PERSISTENCE",
