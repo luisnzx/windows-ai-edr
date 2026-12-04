@@ -204,6 +204,7 @@ class EDRGuiApp:
         self.lbl_frozen = self._stat_item(top_bar, "Congelados", "0")
         notif = "Discord" if DISCORD_WEBHOOK_URL else ("Telegram" if TELEGRAM_BOT_TOKEN else "Local")
         self._stat_item(top_bar, "Alertas", notif)
+        self.lbl_ai_mode = self._stat_item(top_bar, "IA en vivo", self.llm_var.get().capitalize())
 
         ctk.CTkButton(
             top_bar,
@@ -254,17 +255,17 @@ class EDRGuiApp:
         tree_wrap = tk.Frame(list_card, bg=BG_CARD)
         tree_wrap.pack(fill=tk.BOTH, expand=True, padx=8, pady=(0, 10))
 
-        cols = ("hora", "sev", "tipo", "proceso")
+        cols = ("hora", "sev", "tipo", "origen")
         self.tree = ttk.Treeview(tree_wrap, columns=cols, show="headings", style="EDR.Treeview", selectmode="browse")
         self.tree.heading("hora", text="Hora")
         self.tree.heading("sev", text="Nivel")
         self.tree.heading("tipo", text="Evento")
-        self.tree.heading("proceso", text="Proceso")
+        self.tree.heading("origen", text="App / Origen")
 
-        self.tree.column("hora", width=70, anchor=tk.W)
-        self.tree.column("sev", width=75, anchor=tk.W)
-        self.tree.column("tipo", width=145, anchor=tk.W)
-        self.tree.column("proceso", width=130, anchor=tk.W)
+        self.tree.column("hora", width=65, anchor=tk.W)
+        self.tree.column("sev", width=70, anchor=tk.W)
+        self.tree.column("tipo", width=135, anchor=tk.W)
+        self.tree.column("origen", width=165, anchor=tk.W)
 
         self.tree.tag_configure("critical", foreground="#f87171")
         self.tree.tag_configure("high", foreground="#fbbf24")
@@ -322,14 +323,18 @@ class EDRGuiApp:
         ctk.CTkLabel(header, text="Modelo:", font=ctk.CTkFont("Segoe UI", 12), text_color=TEXT_MUTED).pack(side=tk.LEFT, padx=(14, 6), pady=12)
         ctk.CTkOptionMenu(
             header, values=["local", "gemini", "openai"], variable=self.llm_var,
+            command=self._sync_llm_config,
             width=110, height=30, fg_color=BG_INPUT, button_color=BTN_GHOST_HOVER, text_color=TEXT_MAIN
         ).pack(side=tk.LEFT, padx=(0, 14))
 
         ctk.CTkLabel(header, text="API Key:", font=ctk.CTkFont("Segoe UI", 12), text_color=TEXT_MUTED).pack(side=tk.LEFT, padx=(0, 6))
-        ctk.CTkEntry(
+        api_entry = ctk.CTkEntry(
             header, textvariable=self.api_key_var, show="*", height=30,
             fg_color=BG_INPUT, border_color=BORDER, text_color=TEXT_MAIN, placeholder_text="Opcional si ya está en .env"
-        ).pack(side=tk.LEFT, fill=tk.X, expand=True, padx=(0, 14))
+        )
+        api_entry.pack(side=tk.LEFT, fill=tk.X, expand=True, padx=(0, 14))
+        api_entry.bind("<FocusOut>", lambda _e: self._sync_llm_config())
+        api_entry.bind("<Return>", lambda _e: self._sync_llm_config())
 
         self.ctx_lbl = ctk.CTkLabel(frame, text="Contexto: Ningún evento seleccionado", font=ctk.CTkFont("Segoe UI", 12), text_color=TEXT_MUTED)
         self.ctx_lbl.pack(anchor=tk.W, padx=22, pady=(0, 6))
@@ -504,9 +509,9 @@ class EDRGuiApp:
 
         sev = alert["severity"].lower()
         hora = alert["timestamp"].split(" ")[1] if " " in alert["timestamp"] else alert["timestamp"]
-        proc = f"{alert['process_name']} ({alert['pid']})" if alert["pid"] > 0 else alert["process_name"]
+        origin_short = alert.get("origin_app") or (f"{alert['process_name']} ({alert['pid']})" if alert["pid"] > 0 else alert["process_name"])
 
-        item_id = self.tree.insert("", 0, iid=str(idx), values=(hora, sev.upper(), alert["event_type"], proc), tags=(sev,))
+        item_id = self.tree.insert("", 0, iid=str(idx), values=(hora, sev.upper(), alert["event_type"], origin_short), tags=(sev,))
         self.tree.selection_set(item_id)
         self._show_alert_detail(alert)
 
@@ -535,12 +540,16 @@ class EDRGuiApp:
         self.btn_resume.configure(state=state)
         self.btn_kill.configure(state=state)
 
+        origin_app = alert.get("origin_app", alert["process_name"])
+        decoded = alert.get("decoded_cmd", "")
         self.ctx_lbl.configure(
-            text=f"Contexto: {alert['event_type']} · {alert['process_name']} (PID {alert['pid']}) · {alert['technique_id']}"
+            text=f"Contexto: {alert['event_type']} · {origin_app} · PID {alert['pid']} · {alert['technique_id']}"
         )
 
+        decoded_block = f"\nScript decodificado (Base64)\n----------------------------\n{decoded}\n" if decoded else ""
         content = (
             f"Veredicto     : {alert['verdict'].upper()} ({alert['severity'].upper()})\n"
+            f"App / Origen  : {origin_app}\n"
             f"Fecha         : {alert['timestamp']}\n"
             f"Evento        : {alert['event_type']}\n"
             f"MITRE         : {alert['technique_id']} - {alert['technique_title']} ({alert['score']})\n"
@@ -550,7 +559,8 @@ class EDRGuiApp:
             f"Notificado    : {', '.join(alert['channels'])}\n"
             f"Informe       : {alert['report_path']}\n\n"
             f"Análisis\n"
-            f"--------\n{alert['explanation']}\n\n"
+            f"--------\n{alert['explanation']}\n"
+            f"{decoded_block}\n"
             f"Árbol de procesos\n"
             f"-----------------\n{alert['tree_text']}\n"
         )
@@ -571,7 +581,14 @@ class EDRGuiApp:
         if self.selected_pid > 0 and messagebox.askyesno("Confirmar", f"¿Terminar el proceso PID {self.selected_pid}?"):
             self._append_log(f"[MANUAL] {kill_process(self.selected_pid)}")
 
+    def _sync_llm_config(self, _value=None):
+        prov = self.llm_var.get()
+        key = self.api_key_var.get().strip()
+        self.agent.set_llm_config(prov, key)
+        self.lbl_ai_mode.configure(text=prov.capitalize())
+
     def _ask_ai(self):
+        self._sync_llm_config()
         q = self.ai_entry.get().strip()
         if not q:
             return

@@ -1,5 +1,7 @@
+import base64
 import json
 import logging
+import re
 from datetime import datetime, timezone
 from typing import Callable, Dict, Optional
 
@@ -8,10 +10,22 @@ import httpx
 from config import GEMINI_API_KEY, KNOWLEDGE_DIR, LLM_PROVIDER, OPENAI_API_KEY
 from edr.process_graph import ProcessGraph
 from edr.rag_mitre import MitreMatch, MitreRAG
-from edr.responder import notify_channels, save_forensic_report, suspend_process
+from edr.responder import notify_channels, resume_process, save_forensic_report, suspend_process
 from edr.sensor_userspace import TelemetryEvent
 
 logger = logging.getLogger("edr-agent")
+
+
+def _decode_encoded_powershell(cmdline: str) -> str:
+    m = re.search(r"-(?:enc|encodedcommand)\s+([A-Za-z0-9+/=]{8,})", cmdline, re.IGNORECASE)
+    if not m:
+        return ""
+    try:
+        raw = base64.b64decode(m.group(1))
+        decoded = raw.decode("utf-16-le", errors="replace").strip()
+        return decoded[:800]
+    except Exception:
+        return ""
 
 
 class EDRAgent:
@@ -19,26 +33,49 @@ class EDRAgent:
         self.rag = MitreRAG(KNOWLEDGE_DIR)
         self.graph = ProcessGraph()
         self.on_alert = on_alert
+        self.llm_provider = LLM_PROVIDER
+        self.llm_api_key = GEMINI_API_KEY if LLM_PROVIDER == "gemini" else OPENAI_API_KEY
+
+    def set_llm_config(self, provider: str, api_key: str = "") -> None:
+        self.llm_provider = (provider or "local").lower()
+        if api_key:
+            self.llm_api_key = api_key
+        elif self.llm_provider == "gemini":
+            self.llm_api_key = GEMINI_API_KEY
+        elif self.llm_provider == "openai":
+            self.llm_api_key = OPENAI_API_KEY
 
     def _triage_with_llm(
-        self, event: TelemetryEvent, tree_text: str, match: MitreMatch
+        self,
+        event: TelemetryEvent,
+        tree_text: str,
+        origin_app: str,
+        decoded_cmd: str,
+        match: MitreMatch,
     ) -> Optional[Dict[str, str]]:
+        prov = (self.llm_provider or "local").lower()
+        key = self.llm_api_key
+        if prov not in ("gemini", "openai") or not key:
+            return None
+
         prompt = (
             "Eres un analista Blue-Team / EDR experto en Windows. Analiza este evento y responde "
             "SOLO en JSON válido con claves: verdict (malicious|suspicious|benign), "
             "mitre_technique, explanation, recommendation.\n\n"
             f"Evento: {event.event_type} ({event.severity})\n"
             f"Proceso: {event.process_name} (PID {event.pid})\n"
+            f"App de origen: {origin_app}\n"
             f"Cmdline: {event.cmdline}\n"
-            f"Detalles: {event.details}\n\n"
+            + (f"Script Base64 decodificado:\n{decoded_cmd}\n\n" if decoded_cmd else "")
+            + f"Detalles: {event.details}\n\n"
             f"Árbol de procesos:\n{tree_text}\n\n"
             f"Ficha RAG ({match.technique_id} - {match.title}):\n{match.content[:1200]}"
         )
         try:
-            if LLM_PROVIDER == "gemini" and GEMINI_API_KEY:
+            if prov == "gemini":
                 url = (
                     "https://generativelanguage.googleapis.com/v1beta/models/"
-                    f"gemini-2.0-flash:generateContent?key={GEMINI_API_KEY}"
+                    f"gemini-2.0-flash:generateContent?key={key}"
                 )
                 r = httpx.post(
                     url,
@@ -51,10 +88,10 @@ class EDRAgent:
                 r.raise_for_status()
                 return json.loads(r.json()["candidates"][0]["content"]["parts"][0]["text"])
 
-            if LLM_PROVIDER == "openai" and OPENAI_API_KEY:
+            if prov == "openai":
                 r = httpx.post(
                     "https://api.openai.com/v1/chat/completions",
-                    headers={"Authorization": f"Bearer {OPENAI_API_KEY}"},
+                    headers={"Authorization": f"Bearer {key}"},
                     json={
                         "model": "gpt-4o-mini",
                         "messages": [{"role": "user", "content": prompt}],
@@ -65,7 +102,7 @@ class EDRAgent:
                 r.raise_for_status()
                 return json.loads(r.json()["choices"][0]["message"]["content"])
         except Exception as exc:
-            logger.warning("Fallo LLM (%s), usando triaje RAG local: %s", LLM_PROVIDER, exc)
+            logger.warning("Fallo LLM (%s), usando triaje RAG local: %s", prov, exc)
         return None
 
     def handle_event(self, event: TelemetryEvent) -> None:
@@ -92,12 +129,14 @@ class EDRAgent:
         else:
             action_status = f"Detectado y registrado (sin bloqueo preventivo automático, PID {event.pid})."
 
-        # 2. Capturar árbol de procesos + conexiones
+        # 2. Capturar árbol de procesos, app de origen y decodificar Base64 si existe
         lineage = self.graph.snapshot_lineage(event.pid) if event.pid > 0 else []
         tree_text = self.graph.format_tree(lineage)
+        origin_app = self.graph.infer_root_origin(lineage, event.process_name, event.cmdline)
+        decoded_cmd = _decode_encoded_powershell(event.cmdline)
 
         # 3. Consulta RAG sobre MITRE ATT&CK / LOLBAS
-        rag_query = f"{event.event_type} {event.process_name} {event.cmdline} {event.details}"
+        rag_query = f"{event.event_type} {event.process_name} {event.cmdline} {decoded_cmd} {event.details}"
         matches = self.rag.query(rag_query, top_k=1)
         best = matches[0] if matches else MitreMatch(
             filename="unknown.md",
@@ -108,33 +147,42 @@ class EDRAgent:
             content="Revisar proceso y árbol de ejecución.",
         )
 
-        # 4. Triaje con LLM o motor heurístico local
-        llm_res = self._triage_with_llm(event, tree_text, best)
+        # 4. Triaje con LLM en tiempo real o motor heurístico local
+        llm_res = self._triage_with_llm(event, tree_text, origin_app, decoded_cmd, best)
         if llm_res:
             verdict = llm_res.get("verdict", "suspicious")
             explanation = llm_res.get("explanation", event.details)
             recommendation = llm_res.get("recommendation", best.recommended_action)
+            if verdict.lower() == "benign" and "CONGELADO" in action_status and event.pid > 0:
+                resume_status = resume_process(event.pid)
+                action_status = f"{action_status} -> IA determinó BENIGNO: {resume_status}"
         else:
             verdict = "malicious" if event.severity == "critical" else "suspicious"
-            explanation = f"{event.details} (Coincidencia RAG: {best.technique_id} - {best.title}, score={best.score})"
+            explanation = (
+                f"Origen: {origin_app}. {event.details} "
+                f"(Coincidencia RAG: {best.technique_id} - {best.title}, score={best.score})"
+            )
             recommendation = best.recommended_action
 
         ts = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
+        decoded_section = f"\n## Comando Decodificado (Base64)\n```powershell\n{decoded_cmd}\n```\n" if decoded_cmd else ""
         report_md = (
             f"# Informe Forense Windows AI EDR - {event.event_type}\n"
             f"- **Fecha**: {ts}\n"
             f"- **Veredicto**: `{verdict.upper()}`\n"
+            f"- **App / Origen**: `{origin_app}`\n"
             f"- **Técnica MITRE (RAG)**: `{best.technique_id}` - {best.title} (score: `{best.score}`)\n"
             f"- **Proceso**: `{event.process_name}` (PID `{event.pid}`)\n"
             f"- **Línea de comandos**: `{event.cmdline}`\n"
             f"- **Acción ejecutada**: {action_status}\n"
             f"- **Análisis**: {explanation}\n"
-            f"- **Recomendación**: `{recommendation}`\n\n"
+            f"- **Recomendación**: `{recommendation}`\n"
+            f"{decoded_section}\n"
             f"## Árbol de Linaje de Procesos\n```text\n{tree_text}\n```\n"
         )
 
         report_path = save_forensic_report(f"{best.technique_id}_{event.event_type}", report_md)
-        channels = notify_channels(f"{best.technique_id} - {event.process_name}", report_md)
+        channels = notify_channels(f"{best.technique_id} - {origin_app}", report_md)
 
         if self.on_alert:
             self.on_alert(
@@ -143,6 +191,8 @@ class EDRAgent:
                     "severity": event.severity,
                     "event_type": event.event_type,
                     "process_name": event.process_name,
+                    "origin_app": origin_app,
+                    "decoded_cmd": decoded_cmd,
                     "pid": event.pid,
                     "cmdline": event.cmdline,
                     "technique_id": best.technique_id,
