@@ -134,6 +134,7 @@ class EDRGuiApp:
             bottom,
             values=["ETW", "Userspace"],
             variable=self.mode_var,
+            command=self._on_mode_change,
             height=30,
             fg_color=BG_INPUT,
             selected_color=BTN_GHOST_HOVER,
@@ -444,6 +445,11 @@ class EDRGuiApp:
         except Exception as exc:
             self._append_log(f"[SETUP] Error instalando Sysmon: {exc}")
             return False
+
+    def _on_mode_change(self, _value: str):
+        if self.sensor is not None:
+            self.stop_monitoring()
+            self.root.after(150, self.start_monitoring)
 
     def toggle_monitoring(self):
         if self.sensor is None:
