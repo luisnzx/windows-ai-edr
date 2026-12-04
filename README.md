@@ -9,6 +9,17 @@ Mini-EDR inteligente para **Windows** inspirado en **eBPF/Tetragon + ETW + RAG +
 
 ## Puesta en marcha
 
+### Opción rápida (1 clic, sin instalar nada manualmente)
+Descarga el repo (o el `.exe` si compilas una release) y haz doble clic en **`Iniciar_EDR.bat`**.
+El lanzador se encarga automáticamente de crear `.env`, preparar Python/`.venv` si falta y abrir la interfaz gráfica (y si eliges modo `etw` sin tener Sysmon, la propia app te ofrece instalarlo en un clic).
+
+Si prefieres lanzarlo en terminal sin interfaz:
+```powershell
+.\Iniciar_EDR.bat -Cli -Mode userspace
+```
+
+### Opción manual (terminal o configuración paso a paso)
+
 1. Copia la configuración:
    ```powershell
    copy .env.example .env

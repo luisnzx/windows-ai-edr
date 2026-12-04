@@ -14,6 +14,7 @@ from config import (
     INCIDENTS_DIR,
     LLM_PROVIDER,
     OPENAI_API_KEY,
+    SYSMON_CONFIG_PATH,
     TELEGRAM_BOT_TOKEN,
     WATCH_DIR,
 )
@@ -257,10 +258,64 @@ class EDRGuiApp:
         else:
             self.stop_monitoring()
 
+    def _is_sysmon_installed(self) -> bool:
+        for svc in ("Sysmon64", "Sysmon"):
+            res = subprocess.run(
+                ["sc", "query", svc],
+                capture_output=True,
+                text=True,
+                creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
+            )
+            if res.returncode == 0:
+                return True
+        return False
+
+    def _auto_install_sysmon(self) -> bool:
+        try:
+            self._append_log("[SETUP] Instalando Sysmon automáticamente vía winget...")
+            subprocess.run(
+                ["winget", "install", "Microsoft.Sysinternals.Sysmon", "--accept-package-agreements", "--accept-source-agreements"],
+                check=False,
+                creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
+            )
+            winget_pkg = os.path.join(os.environ.get("LOCALAPPDATA", ""), "Microsoft", "WinGet", "Packages")
+            sysmon_exe = None
+            for root_dir, _dirs, files in os.walk(winget_pkg):
+                if "Sysmon64.exe" in files:
+                    sysmon_exe = os.path.join(root_dir, "Sysmon64.exe")
+                    break
+            if not sysmon_exe:
+                return False
+            res = subprocess.run(
+                [sysmon_exe, "-accepteula", "-i", SYSMON_CONFIG_PATH],
+                capture_output=True,
+                text=True,
+                creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
+            )
+            return res.returncode == 0 or self._is_sysmon_installed()
+        except Exception as exc:
+            self._append_log(f"[SETUP] Error instalando Sysmon: {exc}")
+            return False
+
     def start_monitoring(self):
         if self.sensor is not None:
             return
         mode = self.mode_var.get()
+        if mode == "etw" and not self._is_sysmon_installed():
+            install_now = messagebox.askyesno(
+                "Sysmon requerido para modo ETW",
+                "Sysmon no está instalado todavía en este PC.\n\n"
+                "¿Quieres instalarlo automáticamente ahora (Sí) o iniciar en modo userspace sin instalación (No)?",
+            )
+            if install_now:
+                if not self._auto_install_sysmon():
+                    messagebox.showwarning("Aviso", "No se pudo instalar Sysmon automáticamente. Se iniciará en modo userspace.")
+                    mode = "userspace"
+                    self.mode_var.set("userspace")
+            else:
+                mode = "userspace"
+                self.mode_var.set("userspace")
+
         if mode == "etw":
             watch_dirs = list(dict.fromkeys([WATCH_DIR] + EXTRA_WATCH_DIRS))
             self.sensor = ETWSysmonSensor(on_event=self.agent.handle_event, watch_dirs=watch_dirs)

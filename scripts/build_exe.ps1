@@ -11,6 +11,7 @@ try {
         --uac-admin `
         --name windows-ai-edr `
         --add-data "knowledge_base;knowledge_base" `
+        --add-data "scripts\sysmon_config.xml;scripts" `
         gui.py
 
     if (Test-Path ".env") {
