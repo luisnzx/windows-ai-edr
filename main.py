@@ -3,7 +3,7 @@ import logging
 import signal
 import sys
 
-from config import EDR_MODE, WATCH_DIR
+from config import EDR_MODE, EXTRA_WATCH_DIRS, WATCH_DIR
 from edr.agent import EDRAgent
 from edr.sensor_etw import ETWSysmonSensor
 from edr.sensor_userspace import UserSpaceSensor
@@ -31,7 +31,8 @@ def main():
 
     agent = EDRAgent()
     if args.mode == "etw":
-        sensor = ETWSysmonSensor(on_event=agent.handle_event)
+        watch_dirs = list(dict.fromkeys([args.watch_dir] + EXTRA_WATCH_DIRS))
+        sensor = ETWSysmonSensor(on_event=agent.handle_event, watch_dirs=watch_dirs)
     else:
         sensor = UserSpaceSensor(watch_dir=args.watch_dir, on_event=agent.handle_event)
 
