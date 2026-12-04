@@ -15,6 +15,8 @@ _local_kb = os.path.join(BASE_DIR, "knowledge_base")
 KNOWLEDGE_DIR = _local_kb if os.path.isdir(_local_kb) else os.path.join(_BUNDLE_DIR, "knowledge_base")
 _local_sysmon = os.path.join(BASE_DIR, "scripts", "sysmon_config.xml")
 SYSMON_CONFIG_PATH = _local_sysmon if os.path.isfile(_local_sysmon) else os.path.join(_BUNDLE_DIR, "scripts", "sysmon_config.xml")
+_local_icon = os.path.join(BASE_DIR, "assets", "logo.ico")
+ICON_PATH = _local_icon if os.path.isfile(_local_icon) else os.path.join(_BUNDLE_DIR, "assets", "logo.ico")
 INCIDENTS_DIR = os.path.join(BASE_DIR, "incidents")
 
 EDR_MODE = os.getenv("EDR_MODE", "userspace").lower()

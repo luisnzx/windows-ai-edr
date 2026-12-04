@@ -10,8 +10,10 @@ try {
         --windowed `
         --uac-admin `
         --name windows-ai-edr `
+        --icon "assets\logo.ico" `
         --add-data "knowledge_base;knowledge_base" `
         --add-data "scripts\sysmon_config.xml;scripts" `
+        --add-data "assets\logo.ico;assets" `
         gui.py
 
     if (Test-Path ".env") {

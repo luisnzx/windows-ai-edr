@@ -11,6 +11,7 @@ from config import (
     EDR_MODE,
     EXTRA_WATCH_DIRS,
     GEMINI_API_KEY,
+    ICON_PATH,
     INCIDENTS_DIR,
     LLM_PROVIDER,
     OPENAI_API_KEY,
@@ -53,6 +54,11 @@ class EDRGuiApp:
         self.root.geometry("1220x780")
         self.root.minsize(980, 620)
         self.root.configure(bg=BG_MAIN)
+        if os.path.isfile(ICON_PATH):
+            try:
+                self.root.iconbitmap(ICON_PATH)
+            except Exception:
+                pass
 
         self.agent = EDRAgent(on_alert=self._on_alert_threadsafe)
         self.sensor = None
