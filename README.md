@@ -25,14 +25,25 @@ Mini-EDR inteligente para **Windows** inspirado en **eBPF/Tetragon + ETW + RAG +
    winget install Microsoft.Sysinternals.Sysmon --accept-package-agreements --accept-source-agreements
    sysmon64.exe -accepteula -i .\scripts\sysmon_config.xml
    ```
-4. Arranca el EDR:
+4. Arranca el EDR como prefieras:
    ```powershell
-   # Sin administrador:
+   # En terminal (sin administrador):
    python main.py --mode userspace
 
-   # Con administrador y Sysmon instalado:
+   # En terminal (con administrador y Sysmon):
    python main.py --mode etw
+
+   # Con interfaz gráfica (incluye chat con Gemini/OpenAI/Local y botones Congelar/Reanudar/Matar):
+   python gui.py
+
+   # En segundo plano (envía alertas a Discord/Telegram e incidents/):
+   .\scripts\run_background.ps1
    ```
+5. **(Opcional) Generar el `.exe` portable**:
+   ```powershell
+   .\scripts\build_exe.ps1
+   ```
+   Esto crea `dist\windows-ai-edr.exe` con la interfaz gráfica y elevación automática de Administrador. Los procesos ordinarios del sistema y navegadores en rutas legítimas están protegidos para no bloquearse por error.
 4. En otra terminal, lanza una simulación segura de ataque:
    ```powershell
    .\scripts\simulate_attacks.ps1 -Attack powershell-b64

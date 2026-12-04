@@ -1,7 +1,7 @@
 import json
 import logging
 from datetime import datetime, timezone
-from typing import Dict, Optional
+from typing import Callable, Dict, Optional
 
 import httpx
 
@@ -15,9 +15,10 @@ logger = logging.getLogger("edr-agent")
 
 
 class EDRAgent:
-    def __init__(self):
+    def __init__(self, on_alert: Optional[Callable[[Dict], None]] = None):
         self.rag = MitreRAG(KNOWLEDGE_DIR)
         self.graph = ProcessGraph()
+        self.on_alert = on_alert
 
     def _triage_with_llm(
         self, event: TelemetryEvent, tree_text: str, match: MitreMatch
@@ -76,8 +77,20 @@ class EDRAgent:
             event.details,
         )
 
-        # 1. Congelación preventiva inmediata si aplica
-        action_status = suspend_process(event.pid)
+        # 1. Congelación preventiva selectiva (solo amenazas claras; nunca bloquea apps ordinarias)
+        auto_suspend_types = {
+            "SUSPICIOUS_PARENT",
+            "LOLBIN_EXEC",
+            "C2_CONNECTION",
+            "PROCESS_INJECTION",
+            "CREDENTIAL_ACCESS_LSASS",
+            "PROCESS_MASQUERADING",
+            "DOUBLE_EXTENSION_DROP",
+        }
+        if event.severity == "critical" or event.event_type in auto_suspend_types:
+            action_status = suspend_process(event.pid)
+        else:
+            action_status = f"Detectado y registrado (sin bloqueo preventivo automático, PID {event.pid})."
 
         # 2. Capturar árbol de procesos + conexiones
         lineage = self.graph.snapshot_lineage(event.pid) if event.pid > 0 else []
@@ -123,7 +136,107 @@ class EDRAgent:
         report_path = save_forensic_report(f"{best.technique_id}_{event.event_type}", report_md)
         channels = notify_channels(f"{best.technique_id} - {event.process_name}", report_md)
 
-        print("\n" + "=" * 70)
-        print(report_md)
-        print(f"Informe guardado en: {report_path} | Notificado: {channels}")
-        print("=" * 70 + "\n")
+        if self.on_alert:
+            self.on_alert(
+                {
+                    "timestamp": ts,
+                    "severity": event.severity,
+                    "event_type": event.event_type,
+                    "process_name": event.process_name,
+                    "pid": event.pid,
+                    "cmdline": event.cmdline,
+                    "technique_id": best.technique_id,
+                    "technique_title": best.title,
+                    "score": best.score,
+                    "verdict": verdict,
+                    "action_status": action_status,
+                    "explanation": explanation,
+                    "recommendation": recommendation,
+                    "tree_text": tree_text,
+                    "report_path": report_path,
+                    "channels": channels,
+                    "report_md": report_md,
+                }
+            )
+        else:
+            print("\n" + "=" * 70)
+            print(report_md)
+            print(f"Informe guardado en: {report_path} | Notificado: {channels}")
+            print("=" * 70 + "\n")
+
+    def ask_assistant(
+        self,
+        question: str,
+        alert: Optional[Dict] = None,
+        provider: Optional[str] = None,
+        api_key: Optional[str] = None,
+    ) -> str:
+        """Permite consultar a Gemini, OpenAI o al motor RAG local sobre una alerta o acción."""
+        prov = (provider or LLM_PROVIDER or "local").lower()
+        context = ""
+        if alert:
+            context = (
+                f"Alerta seleccionada:\n"
+                f"- Evento: {alert.get('event_type')} ({alert.get('severity')})\n"
+                f"- Proceso: {alert.get('process_name')} (PID {alert.get('pid')})\n"
+                f"- Comando/Ruta: {alert.get('cmdline')}\n"
+                f"- Técnica MITRE: {alert.get('technique_id')} - {alert.get('technique_title')}\n"
+                f"- Acción tomada: {alert.get('action_status')}\n"
+                f"- Análisis previo: {alert.get('explanation')}\n"
+                f"- Árbol:\n{alert.get('tree_text')}\n"
+            )
+
+        prompt = (
+            "Eres un analista experto de ciberseguridad Windows EDR. Responde en español de forma clara y directa "
+            "si este proceso/archivo es seguro o malicioso, qué está haciendo y si el usuario debería revertirlo "
+            "(reanudarlo) o terminarlo.\n\n"
+            f"{context}\nPregunta del usuario: {question}"
+        )
+
+        try:
+            if prov == "gemini":
+                key = api_key or GEMINI_API_KEY
+                if not key:
+                    return "Falta GEMINI_API_KEY. Configúrala en .env o en el campo API Key de la interfaz."
+                url = (
+                    "https://generativelanguage.googleapis.com/v1beta/models/"
+                    f"gemini-2.0-flash:generateContent?key={key}"
+                )
+                r = httpx.post(
+                    url,
+                    json={"contents": [{"parts": [{"text": prompt}]}]},
+                    timeout=20.0,
+                )
+                r.raise_for_status()
+                return r.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
+
+            if prov == "openai":
+                key = api_key or OPENAI_API_KEY
+                if not key:
+                    return "Falta OPENAI_API_KEY. Configúrala en .env o en el campo API Key de la interfaz."
+                r = httpx.post(
+                    "https://api.openai.com/v1/chat/completions",
+                    headers={"Authorization": f"Bearer {key}"},
+                    json={
+                        "model": "gpt-4o-mini",
+                        "messages": [{"role": "user", "content": prompt}],
+                    },
+                    timeout=20.0,
+                )
+                r.raise_for_status()
+                return r.json()["choices"][0]["message"]["content"].strip()
+        except Exception as exc:
+            return f"Error consultando el modelo ({prov}): {exc}"
+
+        # Respaldo local determinista con RAG MITRE si no se usa API externa
+        query_text = f"{question} {alert.get('event_type', '') if alert else ''} {alert.get('cmdline', '') if alert else ''}"
+        matches = self.rag.query(query_text, top_k=1)
+        if matches:
+            m = matches[0]
+            return (
+                f"[Modo Local RAG] Referencia más cercana: {m.technique_id} - {m.title} (score={m.score}).\n"
+                f"Acción recomendada: {m.recommended_action}.\n"
+                f"Si reconoces el programa que acabas de abrir o instalar y está congelado, puedes pulsar 'Reanudar PID'. "
+                f"Si no lo iniciaste tú o viene de una ruta extraña/ofuscada, pulsa 'Terminar PID'."
+            )
+        return "Modo local activo. Configura Gemini o OpenAI en el selector superior para consultas avanzadas con IA."

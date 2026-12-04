@@ -16,15 +16,63 @@ from config import (
 
 logger = logging.getLogger("edr-responder")
 
+SELF_PID = os.getpid()
+PROTECTED_PROCESS_NAMES = {
+    "sysmon64.exe",
+    "sysmon.exe",
+    "explorer.exe",
+    "svchost.exe",
+    "services.exe",
+    "lsass.exe",
+    "csrss.exe",
+    "wininit.exe",
+    "winlogon.exe",
+    "dwm.exe",
+    "msmpeng.exe",
+    "brave.exe",
+    "chrome.exe",
+    "msedge.exe",
+    "firefox.exe",
+    "opera.exe",
+    "code.exe",
+    "discord.exe",
+}
+TRUSTED_INSTALL_PREFIXES = (
+    "c:\\windows\\system32\\",
+    "c:\\windows\\syswow64\\",
+    "c:\\windows\\explorer.exe",
+    "c:\\windows\\sysmon",
+    "c:\\program files\\",
+    "c:\\program files (x86)\\",
+)
 
-def suspend_process(pid: int) -> str:
+
+def is_ordinary_safe_process(proc: psutil.Process) -> bool:
+    """Evita congelar procesos ordinarios del sistema o navegadores en rutas legítimas."""
+    if proc.pid == SELF_PID:
+        return True
+    try:
+        name = (proc.name() or "").lower()
+        exe = (proc.exe() or "").lower()
+    except (psutil.NoSuchProcess, psutil.AccessDenied):
+        return False
+
+    if name in PROTECTED_PROCESS_NAMES:
+        if any(exe.startswith(p) for p in TRUSTED_INSTALL_PREFIXES) or "\\appdata\\local\\programs\\" in exe:
+            return True
+    return False
+
+
+def suspend_process(pid: int, force: bool = False) -> str:
     """Congela el proceso sospechoso sin matarlo para preservar evidencia forense."""
     if pid <= 0:
         return "Evento de sistema de archivos (sin PID único que suspender)."
-    if not AUTO_SUSPEND:
+    if not force and not AUTO_SUSPEND:
         return f"AUTO_SUSPEND=false -> Proceso PID {pid} NO suspendido (modo observación)."
     try:
         proc = psutil.Process(pid)
+        if not force and is_ordinary_safe_process(proc):
+            return f"Proceso ordinario protegido '{proc.name()}' (PID {pid}) NO suspendido automáticamente."
         name = proc.name()
         proc.suspend()
         return f"Proceso '{name}' (PID {pid}) CONGELADO (suspend) preventivamente."

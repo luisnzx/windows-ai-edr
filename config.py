@@ -1,10 +1,18 @@
 import os
+import sys
 from dotenv import load_dotenv
 
-load_dotenv()
+if getattr(sys, "frozen", False):
+    BASE_DIR = os.path.dirname(sys.executable)
+    _BUNDLE_DIR = getattr(sys, "_MEIPASS", BASE_DIR)
+else:
+    BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+    _BUNDLE_DIR = BASE_DIR
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-KNOWLEDGE_DIR = os.path.join(BASE_DIR, "knowledge_base")
+load_dotenv(os.path.join(BASE_DIR, ".env"))
+
+_local_kb = os.path.join(BASE_DIR, "knowledge_base")
+KNOWLEDGE_DIR = _local_kb if os.path.isdir(_local_kb) else os.path.join(_BUNDLE_DIR, "knowledge_base")
 INCIDENTS_DIR = os.path.join(BASE_DIR, "incidents")
 
 EDR_MODE = os.getenv("EDR_MODE", "userspace").lower()

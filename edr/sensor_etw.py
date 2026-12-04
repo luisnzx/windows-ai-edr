@@ -149,6 +149,9 @@ def _is_external_ip(ip: str) -> bool:
     )
 
 
+_SUBPROC_FLAGS = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
+
+
 def _check_authenticode(path: str) -> str:
     """Comprueba rápidamente la firma digital Authenticode de un binario en Windows."""
     try:
@@ -163,6 +166,7 @@ def _check_authenticode(path: str) -> str:
             capture_output=True,
             text=True,
             timeout=4,
+            creationflags=_SUBPROC_FLAGS,
         )
         status = res.stdout.strip()
         return status if status else "Unknown"
@@ -577,6 +581,7 @@ class ETWSysmonSensor:
             capture_output=True,
             text=True,
             timeout=6,
+            creationflags=_SUBPROC_FLAGS,
         )
         if res.returncode != 0:
             err = (res.stderr or "").strip()
