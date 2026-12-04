@@ -180,7 +180,7 @@ class EDRGuiApp:
         tk.Label(right_frame, text="Análisis Forense y Árbol de Procesos", font=("Segoe UI", 10, "bold"), bg=BG_PANEL, fg=FG_TEXT).pack(anchor=tk.W, pady=(0, 6))
 
         self.detail_text = tk.Text(
-            right_frame, bg=BG_INPUT, fg=FG_TEXT, font=("Consolas", 9.5),
+            right_frame, bg=BG_INPUT, fg=FG_TEXT, font=("Consolas", 10),
             relief=tk.FLAT, wrap=tk.WORD, padx=10, pady=10, state=tk.DISABLED
         )
         self.detail_text.pack(fill=tk.BOTH, expand=True)
@@ -214,7 +214,7 @@ class EDRGuiApp:
         ai_top.pack(fill=tk.X, pady=(0, 6))
         tk.Label(ai_top, text="Consultar IA:", font=("Segoe UI", 9, "bold"), bg=BG_INPUT, fg=ACCENT).pack(side=tk.LEFT)
         ttk.Combobox(ai_top, textvariable=self.llm_var, values=["local", "gemini", "openai"], width=9, state="readonly").pack(side=tk.LEFT, padx=6)
-        tk.Label(ai_top, text="API Key:", font=("Segoe UI", 8.5), bg=BG_INPUT, fg=FG_MUTED).pack(side=tk.LEFT, padx=(6, 4))
+        tk.Label(ai_top, text="API Key:", font=("Segoe UI", 9), bg=BG_INPUT, fg=FG_MUTED).pack(side=tk.LEFT, padx=(6, 4))
         tk.Entry(ai_top, textvariable=self.api_key_var, show="*", bg=BG_PANEL, fg=FG_TEXT, insertbackground=FG_TEXT, relief=tk.FLAT, width=28).pack(side=tk.LEFT, fill=tk.X, expand=True)
 
         ai_bottom = tk.Frame(ai_frame, bg=BG_INPUT)
@@ -234,13 +234,13 @@ class EDRGuiApp:
         log_frame = tk.Frame(self.root, bg=BG_PANEL, padx=10, pady=6)
         log_frame.pack(fill=tk.X, padx=14, pady=(0, 10))
         tk.Label(log_frame, text="Registro del Sensor en Vivo", font=("Segoe UI", 9, "bold"), bg=BG_PANEL, fg=FG_MUTED).pack(anchor=tk.W)
-        self.log_text = tk.Text(log_frame, height=6, bg=BG_INPUT, fg=FG_MUTED, font=("Consolas", 8.5), relief=tk.FLAT, state=tk.DISABLED)
+        self.log_text = tk.Text(log_frame, height=6, bg=BG_INPUT, fg=FG_MUTED, font=("Consolas", 9), relief=tk.FLAT, state=tk.DISABLED)
         self.log_text.pack(fill=tk.X, pady=(4, 0))
 
     def _make_stat_card(self, parent, title: str, value: str, color: str, expand: bool = False) -> tk.Label:
         card = tk.Frame(parent, bg=BG_PANEL, padx=12, pady=8)
         card.pack(side=tk.LEFT, fill=tk.X, expand=expand, padx=(0, 8))
-        tk.Label(card, text=title, font=("Segoe UI", 8.5), bg=BG_PANEL, fg=FG_MUTED).pack(anchor=tk.W)
+        tk.Label(card, text=title, font=("Segoe UI", 9), bg=BG_PANEL, fg=FG_MUTED).pack(anchor=tk.W)
         lbl = tk.Label(card, text=value, font=("Segoe UI", 11, "bold"), bg=BG_PANEL, fg=color)
         lbl.pack(anchor=tk.W)
         return lbl
