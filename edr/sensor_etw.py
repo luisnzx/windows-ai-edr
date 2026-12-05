@@ -158,11 +158,16 @@ def _is_external_ip(ip: str) -> bool:
 
 
 _SUBPROC_FLAGS = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
+_AUTH_CACHE: Dict[Tuple[str, float, int], str] = {}
 
 
 def _check_authenticode(path: str) -> str:
-    """Comprueba rápidamente la firma digital Authenticode de un binario en Windows."""
+    """Comprueba rápidamente la firma digital Authenticode de un binario en Windows (con caché)."""
     try:
+        st = os.stat(path)
+        cache_key = (path.lower(), st.st_mtime, st.st_size)
+        if cache_key in _AUTH_CACHE:
+            return _AUTH_CACHE[cache_key]
         escaped = path.replace("'", "''")
         res = subprocess.run(
             [
@@ -176,8 +181,11 @@ def _check_authenticode(path: str) -> str:
             timeout=4,
             creationflags=_SUBPROC_FLAGS,
         )
-        status = res.stdout.strip()
-        return status if status else "Unknown"
+        status = res.stdout.strip() or "Unknown"
+        if len(_AUTH_CACHE) > 1000:
+            _AUTH_CACHE.clear()
+        _AUTH_CACHE[cache_key] = status
+        return status
     except Exception:
         return "Unknown"
 
@@ -684,7 +692,7 @@ class ETWSysmonSensor:
                 except Exception as exc:
                     logger.warning("Error consultando Sysmon/ETW: %s", exc)
                     time.sleep(3)
-                time.sleep(2.0)
+                time.sleep(2.5)
         finally:
             if self._observer:
                 self._observer.stop()
