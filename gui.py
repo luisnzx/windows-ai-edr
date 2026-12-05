@@ -610,6 +610,9 @@ class EDRGuiApp:
     def _append_log(self, msg: str):
         self.log_box.configure(state="normal")
         self.log_box.insert("end", msg + "\n")
+        line_count = int(self.log_box.index("end-1c").split(".")[0])
+        if line_count > 400:
+            self.log_box.delete("1.0", f"{line_count - 400}.0")
         self.log_box.see("end")
         self.log_box.configure(state="disabled")
 
