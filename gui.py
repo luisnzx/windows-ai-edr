@@ -345,9 +345,9 @@ class EDRGuiApp:
         )
         self.btn_toggle.pack(fill=tk.X, pady=(0, 8))
 
-        ctk.CTkButton(
+        self.btn_bg = ctk.CTkButton(
             bottom,
-            text="Segundo plano",
+            text=self._tr("background"),
             height=32,
             corner_radius=8,
             font=ctk.CTkFont("Segoe UI", 12),
@@ -355,11 +355,12 @@ class EDRGuiApp:
             hover_color=BTN_GHOST_HOVER,
             text_color=TEXT_MAIN,
             command=self.hide_to_background,
-        ).pack(fill=tk.X, pady=(0, 6))
+        )
+        self.btn_bg.pack(fill=tk.X, pady=(0, 6))
 
-        ctk.CTkButton(
+        self.btn_open_inc = ctk.CTkButton(
             bottom,
-            text="Abrir incidentes",
+            text=self._tr("open_incidents"),
             height=32,
             corner_radius=8,
             font=ctk.CTkFont("Segoe UI", 12),
@@ -367,7 +368,8 @@ class EDRGuiApp:
             hover_color=BTN_GHOST_HOVER,
             text_color=TEXT_MUTED,
             command=self.open_incidents_dir,
-        ).pack(fill=tk.X)
+        )
+        self.btn_open_inc.pack(fill=tk.X)
 
         # Contenedor principal
         self.main_area = ctk.CTkFrame(self.root, fg_color=BG_ROOT, corner_radius=0)
@@ -388,16 +390,16 @@ class EDRGuiApp:
         top_bar = ctk.CTkFrame(frame, fg_color=BG_CARD, corner_radius=10, border_width=1, border_color=BORDER)
         top_bar.pack(fill=tk.X, padx=20, pady=(18, 12))
 
-        self.lbl_total = self._stat_item(top_bar, "Eventos", "0")
-        self.lbl_crit = self._stat_item(top_bar, "Críticos", "0")
-        self.lbl_frozen = self._stat_item(top_bar, "Congelados", "0")
+        self.lbl_total, self.lbl_total_title = self._stat_item(top_bar, self._tr("stat_events"), "0")
+        self.lbl_crit, self.lbl_crit_title = self._stat_item(top_bar, self._tr("stat_critical"), "0")
+        self.lbl_frozen, self.lbl_frozen_title = self._stat_item(top_bar, self._tr("stat_frozen"), "0")
         notif = "Discord" if DISCORD_WEBHOOK_URL else ("Telegram" if TELEGRAM_BOT_TOKEN else "Local")
-        self._stat_item(top_bar, "Alertas", notif)
-        self.lbl_ai_mode = self._stat_item(top_bar, "IA en vivo", self.llm_var.get().capitalize())
+        _, self.lbl_alerts_title = self._stat_item(top_bar, self._tr("stat_alerts"), notif)
+        self.lbl_ai_mode, self.lbl_ai_title = self._stat_item(top_bar, self._tr("stat_ai"), self.llm_var.get().capitalize())
 
-        ctk.CTkButton(
+        self.btn_clear = ctk.CTkButton(
             top_bar,
-            text="Limpiar",
+            text=self._tr("clear"),
             width=72,
             height=28,
             corner_radius=6,
@@ -406,7 +408,8 @@ class EDRGuiApp:
             hover_color=BTN_GHOST_HOVER,
             text_color=TEXT_MUTED,
             command=self.clear_alerts,
-        ).pack(side=tk.RIGHT, padx=14, pady=10)
+        )
+        self.btn_clear.pack(side=tk.RIGHT, padx=14, pady=10)
 
         # Cuerpo dividido: Lista de eventos | Detalle
         body = ctk.CTkFrame(frame, fg_color="transparent")
@@ -419,7 +422,8 @@ class EDRGuiApp:
         list_card = ctk.CTkFrame(body, fg_color=BG_CARD, corner_radius=10, border_width=1, border_color=BORDER)
         list_card.grid(row=0, column=0, sticky="nsew", padx=(0, 10))
 
-        ctk.CTkLabel(list_card, text="Actividad detectada", font=ctk.CTkFont("Segoe UI", 13, "bold"), text_color=TEXT_MAIN).pack(anchor=tk.W, padx=14, pady=(12, 8))
+        self.lbl_activity = ctk.CTkLabel(list_card, text=self._tr("activity"), font=ctk.CTkFont("Segoe UI", 13, "bold"), text_color=TEXT_MAIN)
+        self.lbl_activity.pack(anchor=tk.W, padx=14, pady=(12, 8))
 
         style = ttk.Style()
         style.theme_use("clam")
@@ -467,7 +471,8 @@ class EDRGuiApp:
         detail_card = ctk.CTkFrame(body, fg_color=BG_CARD, corner_radius=10, border_width=1, border_color=BORDER)
         detail_card.grid(row=0, column=1, sticky="nsew")
 
-        ctk.CTkLabel(detail_card, text="Detalle del análisis", font=ctk.CTkFont("Segoe UI", 13, "bold"), text_color=TEXT_MAIN).pack(anchor=tk.W, padx=16, pady=(12, 8))
+        self.lbl_detail_title = ctk.CTkLabel(detail_card, text=self._tr("detail_title"), font=ctk.CTkFont("Segoe UI", 13, "bold"), text_color=TEXT_MAIN)
+        self.lbl_detail_title.pack(anchor=tk.W, padx=16, pady=(12, 8))
 
         self.detail_box = ctk.CTkTextbox(
             detail_card,
@@ -498,12 +503,13 @@ class EDRGuiApp:
         self.btn_ignore = ctk.CTkButton(actions, text=self._tr("ignore_app"), width=95, height=32, corner_radius=7, fg_color=BTN_GHOST, hover_color=BTN_GHOST_HOVER, text_color=TEXT_MUTED, state="disabled", command=self._action_ignore_app)
         self.btn_ignore.pack(side=tk.LEFT, padx=(0, 6))
 
-        ctk.CTkButton(
-            actions, text="Consultar en Asistente →", height=32, corner_radius=7,
+        self.btn_ask_tab = ctk.CTkButton(
+            actions, text=self._tr("ask_tab_btn"), height=32, corner_radius=7,
             fg_color=BTN_PRIMARY, hover_color="#d4d4d8", text_color=BTN_PRIMARY_TEXT,
             font=ctk.CTkFont("Segoe UI", 12, "bold"),
             command=lambda: self._switch_tab("assistant"),
-        ).pack(side=tk.RIGHT)
+        )
+        self.btn_ask_tab.pack(side=tk.RIGHT)
 
     def _build_assistant_tab(self):
         frame = ctk.CTkFrame(self.main_area, fg_color="transparent")
@@ -512,7 +518,8 @@ class EDRGuiApp:
         header = ctk.CTkFrame(frame, fg_color=BG_CARD, corner_radius=10, border_width=1, border_color=BORDER)
         header.pack(fill=tk.X, padx=20, pady=(18, 12))
 
-        ctk.CTkLabel(header, text="Modelo:", font=ctk.CTkFont("Segoe UI", 12), text_color=TEXT_MUTED).pack(side=tk.LEFT, padx=(14, 6), pady=12)
+        self.lbl_model = ctk.CTkLabel(header, text=self._tr("model"), font=ctk.CTkFont("Segoe UI", 12), text_color=TEXT_MUTED)
+        self.lbl_model.pack(side=tk.LEFT, padx=(14, 6), pady=12)
         ctk.CTkOptionMenu(
             header, values=["local", "gemini", "openai"], variable=self.llm_var,
             command=self._sync_llm_config,
@@ -564,7 +571,8 @@ class EDRGuiApp:
         top = ctk.CTkFrame(frame, fg_color="transparent")
         top.pack(fill=tk.X, padx=20, pady=(18, 8))
         watch_info = ", ".join(dict.fromkeys([WATCH_DIR] + EXTRA_WATCH_DIRS))
-        ctk.CTkLabel(top, text=f"Vigilando: {watch_info}", font=ctk.CTkFont("Segoe UI", 12), text_color=TEXT_MUTED).pack(side=tk.LEFT)
+        self.lbl_watching = ctk.CTkLabel(top, text=f"{self._tr('watching')}: {watch_info}", font=ctk.CTkFont("Segoe UI", 12), text_color=TEXT_MUTED)
+        self.lbl_watching.pack(side=tk.LEFT)
 
         self.log_box = ctk.CTkTextbox(
             frame, fg_color=BG_CARD, text_color=TEXT_MUTED, border_width=1, border_color=BORDER,
@@ -573,13 +581,14 @@ class EDRGuiApp:
         self.log_box.pack(fill=tk.BOTH, expand=True, padx=20, pady=(0, 18))
         self.log_box.configure(state="disabled")
 
-    def _stat_item(self, parent, title: str, value: str) -> ctk.CTkLabel:
+    def _stat_item(self, parent, title: str, value: str):
         box = ctk.CTkFrame(parent, fg_color="transparent")
         box.pack(side=tk.LEFT, padx=16, pady=10)
-        ctk.CTkLabel(box, text=title, font=ctk.CTkFont("Segoe UI", 11), text_color=TEXT_MUTED).pack(anchor=tk.W)
+        title_lbl = ctk.CTkLabel(box, text=title, font=ctk.CTkFont("Segoe UI", 11), text_color=TEXT_MUTED)
+        title_lbl.pack(anchor=tk.W)
         lbl = ctk.CTkLabel(box, text=value, font=ctk.CTkFont("Segoe UI", 16, "bold"), text_color=TEXT_MAIN)
         lbl.pack(anchor=tk.W)
-        return lbl
+        return lbl, title_lbl
 
     def _switch_tab(self, name: str):
         self.current_tab = name
@@ -659,6 +668,20 @@ class EDRGuiApp:
         self.btn_resume.configure(text=self._tr("resume"))
         self.btn_kill.configure(text=self._tr("kill"))
         self.btn_ignore.configure(text=self._tr("ignore_app"))
+        self.btn_ask_tab.configure(text=self._tr("ask_tab_btn"))
+        self.btn_bg.configure(text=self._tr("background"))
+        self.btn_open_inc.configure(text=self._tr("open_incidents"))
+        self.btn_clear.configure(text=self._tr("clear"))
+        self.lbl_total_title.configure(text=self._tr("stat_events"))
+        self.lbl_crit_title.configure(text=self._tr("stat_critical"))
+        self.lbl_frozen_title.configure(text=self._tr("stat_frozen"))
+        self.lbl_alerts_title.configure(text=self._tr("stat_alerts"))
+        self.lbl_ai_title.configure(text=self._tr("stat_ai"))
+        self.lbl_activity.configure(text=self._tr("activity"))
+        self.lbl_detail_title.configure(text=self._tr("detail_title"))
+        self.lbl_model.configure(text=self._tr("model"))
+        watch_info = ", ".join(dict.fromkeys([WATCH_DIR] + EXTRA_WATCH_DIRS))
+        self.lbl_watching.configure(text=f"{self._tr('watching')}: {watch_info}")
         self.btn_ask.configure(text=self._tr("send"))
         self.tree.heading("hora", text=self._tr("col_time"))
         self.tree.heading("sev", text=self._tr("col_level"))
@@ -666,6 +689,21 @@ class EDRGuiApp:
         self.tree.heading("origen", text=self._tr("col_origin"))
         if self.selected_alert is None:
             self.ctx_lbl.configure(text=self._tr("ctx_none"))
+            self.detail_box.configure(state="normal")
+            self.detail_box.delete("1.0", "end")
+            self.detail_box.insert("1.0", self._tr("detail_empty"))
+            self.detail_box.configure(state="disabled")
+        if not self.chat_box.get("1.0", "end").strip() or any(
+            self.chat_box.get("1.0", "1.30") in v["chat_intro"] for v in I18N.values()
+        ):
+            self.chat_box.configure(state="normal")
+            self.chat_box.delete("1.0", "end")
+            self.chat_box.insert("1.0", self._tr("chat_intro"))
+            self.chat_box.configure(state="disabled")
+        cur_q = self.ai_entry.get().strip()
+        if not cur_q or any(cur_q == v["default_q"] for v in I18N.values()):
+            self.ai_entry.delete(0, "end")
+            self.ai_entry.insert(0, self._tr("default_q"))
 
     def _on_mode_change(self, _value: str):
         save_user_settings({"mode": self.mode_var.get().lower()})

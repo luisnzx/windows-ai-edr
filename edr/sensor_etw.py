@@ -612,6 +612,8 @@ class ETWSysmonSensor:
             ],
             capture_output=True,
             text=True,
+            encoding="utf-8",
+            errors="replace",
             timeout=5,
             creationflags=_SUBPROC_FLAGS,
         )
@@ -627,7 +629,7 @@ class ETWSysmonSensor:
                 )
             return
 
-        raw_xml = res.stdout.strip()
+        raw_xml = (res.stdout or "").strip()
         if not raw_xml:
             return
 
