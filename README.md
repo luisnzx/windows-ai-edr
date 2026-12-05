@@ -2,6 +2,8 @@
 
 Mini-EDR inteligente para **Windows** inspirado en **eBPF/Tetragon + ETW + RAG + MCP**. Detecta amenazas en tiempo real mediante **grafos de linaje de procesos**, **entropía de Shannon** (anti-ransomware) y **búsqueda semántica (RAG)** sobre fichas de **MITRE ATT&CK / LOLBAS**, congelando procesos sospechosos antes de matarlos y generando informes forenses automáticos.
 
+![Windows AI EDR - Monitor](docs/screenshot_monitor.jpg)
+
 ## Doble Modo (Userspace y ETW/Sysmon)
 
 - **Modo `userspace` (por defecto, sin admin)**: Usa `psutil` + `watchdog` para vigilar procesos de tu usuario, líneas de comandos ofuscadas, conexiones salientes de LOLBins y ráfagas de cifrado por entropía en `sandbox_watch/`.
