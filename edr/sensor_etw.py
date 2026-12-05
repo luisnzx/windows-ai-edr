@@ -591,17 +591,20 @@ class ETWSysmonSensor:
                 )
 
     def _poll_sysmon(self) -> None:
-        ps_cmd = (
-            "Get-WinEvent -LogName 'Microsoft-Windows-Sysmon/Operational' -MaxEvents 40 "
-            "| Where-Object { $_.Id -in 1,3,8,10,11,12,13,14,22 } "
-            "| ForEach-Object { [PSCustomObject]@{ RecordId = $_.RecordId; Id = $_.Id; Xml = $_.ToXml() } } "
-            "| ConvertTo-Json -Compress"
-        )
+        # wevtutil.exe nativo en C++: ~10x más rápido y sin lanzar powershell.exe cada segundo
         res = subprocess.run(
-            ["powershell", "-NoProfile", "-Command", ps_cmd],
+            [
+                "wevtutil.exe",
+                "qe",
+                "Microsoft-Windows-Sysmon/Operational",
+                "/q:*[System[(EventID=1 or EventID=3 or EventID=8 or EventID=10 or EventID=11 or EventID=12 or EventID=13 or EventID=14 or EventID=22)]]",
+                "/c:35",
+                "/rd:true",
+                "/f:xml",
+            ],
             capture_output=True,
             text=True,
-            timeout=6,
+            timeout=5,
             creationflags=_SUBPROC_FLAGS,
         )
         if res.returncode != 0:
@@ -616,22 +619,38 @@ class ETWSysmonSensor:
                 )
             return
 
-        if not res.stdout.strip():
+        raw_xml = res.stdout.strip()
+        if not raw_xml:
             return
 
         self._sysmon_warned = False
-        data = json.loads(res.stdout)
-        if isinstance(data, dict):
-            data = [data]
+        try:
+            root = ET.fromstring(f"<Events>{raw_xml}</Events>")
+        except ET.ParseError:
+            return
 
-        for item in sorted(data, key=lambda x: x.get("RecordId", 0)):
-            rec_id = int(item.get("RecordId", 0))
+        parsed_events = []
+        for ev in root.findall("./{*}Event"):
+            ev_id_el = ev.find("./{*}System/{*}EventID")
+            rec_id_el = ev.find("./{*}System/{*}EventRecordID")
+            if ev_id_el is None or rec_id_el is None:
+                continue
+            try:
+                ev_id = int(ev_id_el.text or 0)
+                rec_id = int(rec_id_el.text or 0)
+            except ValueError:
+                continue
+            fields: Dict[str, str] = {}
+            for data in ev.findall("./{*}EventData/{*}Data"):
+                name = data.attrib.get("Name")
+                if name:
+                    fields[name] = (data.text or "").strip()
+            parsed_events.append((rec_id, ev_id, fields))
+
+        for rec_id, ev_id, fields in sorted(parsed_events, key=lambda x: x[0]):
             if rec_id <= self._last_record_id:
                 continue
             self._last_record_id = rec_id
-
-            ev_id = int(item.get("Id", 0))
-            fields = self._parse_sysmon_xml(item.get("Xml", ""))
             if not fields:
                 continue
 
@@ -665,7 +684,7 @@ class ETWSysmonSensor:
                 except Exception as exc:
                     logger.warning("Error consultando Sysmon/ETW: %s", exc)
                     time.sleep(3)
-                time.sleep(1.0)
+                time.sleep(2.0)
         finally:
             if self._observer:
                 self._observer.stop()

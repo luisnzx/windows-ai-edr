@@ -196,6 +196,7 @@ class UserSpaceSensor:
         logger.info("Sensor User-Space activo. Vigilando carpeta: %s", self.watch_dir)
 
         try:
+            tick = 0
             while not self._stop_event.is_set():
                 current_pids = set(psutil.pids())
                 new_pids = current_pids - self._seen_pids
@@ -205,8 +206,10 @@ class UserSpaceSensor:
                     except (psutil.NoSuchProcess, psutil.AccessDenied):
                         continue
                 self._seen_pids = current_pids
-                self._check_network_lolbins()
-                time.sleep(0.4)
+                if tick % 3 == 0:
+                    self._check_network_lolbins()
+                tick += 1
+                time.sleep(1.0)
         finally:
             if self._observer:
                 self._observer.stop()
