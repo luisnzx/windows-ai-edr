@@ -43,6 +43,83 @@ DOT_GREEN = "#22c55e"
 DOT_RED = "#ef4444"
 DOT_AMBER = "#f59e0b"
 
+I18N = {
+    "en": {
+        "stopped": "Stopped",
+        "active": "Active",
+        "nav_monitor": "Monitor",
+        "nav_assistant": "Assistant",
+        "nav_logs": "Logs",
+        "sensor": "Sensor",
+        "language": "Language",
+        "start": "Start",
+        "stop": "Stop",
+        "background": "Background",
+        "open_incidents": "Open incidents",
+        "stat_events": "Events",
+        "stat_critical": "Critical",
+        "stat_frozen": "Frozen",
+        "stat_alerts": "Alerts",
+        "stat_ai": "Live AI",
+        "clear": "Clear",
+        "activity": "Detected activity",
+        "col_time": "Time",
+        "col_level": "Level",
+        "col_event": "Event",
+        "col_origin": "App / Origin",
+        "detail_title": "Analysis details",
+        "detail_empty": "Select an event from the list to inspect its forensic analysis and process tree.",
+        "freeze": "Freeze",
+        "resume": "Resume",
+        "kill": "Terminate",
+        "ask_tab_btn": "Ask Assistant →",
+        "model": "Model:",
+        "api_placeholder": "Optional if set in .env",
+        "ctx_none": "Context: No event selected",
+        "chat_intro": "Select any detection in Monitor and ask here if it is safe, what it is doing, or whether to revert it.\n\n",
+        "default_q": "What is this process doing? Is it safe or should I revert it?",
+        "send": "Send",
+        "watching": "Watching",
+    },
+    "es": {
+        "stopped": "Detenido",
+        "active": "Activo",
+        "nav_monitor": "Monitor",
+        "nav_assistant": "Asistente",
+        "nav_logs": "Registro",
+        "sensor": "Sensor",
+        "language": "Idioma",
+        "start": "Iniciar",
+        "stop": "Detener",
+        "background": "Segundo plano",
+        "open_incidents": "Abrir incidentes",
+        "stat_events": "Eventos",
+        "stat_critical": "Críticos",
+        "stat_frozen": "Congelados",
+        "stat_alerts": "Alertas",
+        "stat_ai": "IA en vivo",
+        "clear": "Limpiar",
+        "activity": "Actividad detectada",
+        "col_time": "Hora",
+        "col_level": "Nivel",
+        "col_event": "Evento",
+        "col_origin": "App / Origen",
+        "detail_title": "Detalle del análisis",
+        "detail_empty": "Selecciona un evento de la lista para ver el análisis forense y el árbol de procesos.",
+        "freeze": "Congelar",
+        "resume": "Reanudar",
+        "kill": "Terminar",
+        "ask_tab_btn": "Consultar en Asistente →",
+        "model": "Modelo:",
+        "api_placeholder": "Opcional si ya está en .env",
+        "ctx_none": "Contexto: Ningún evento seleccionado",
+        "chat_intro": "Selecciona cualquier detección en Monitor y pregunta aquí si es segura, qué está haciendo o si conviene revertirla.\n\n",
+        "default_q": "¿Qué está haciendo este proceso? ¿Es seguro o lo revierto?",
+        "send": "Enviar",
+        "watching": "Vigilando",
+    },
+}
+
 
 class TkLogHandler(logging.Handler):
     def __init__(self, callback):
@@ -77,6 +154,7 @@ class EDRGuiApp:
         self.current_tab: str = "monitor"
 
         self.mode_var = tk.StringVar(value="ETW" if EDR_MODE == "etw" else "Userspace")
+        self.lang_var = tk.StringVar(value="EN")
         self.llm_var = tk.StringVar(value=LLM_PROVIDER if LLM_PROVIDER in ("local", "gemini", "openai") else "local")
         default_key = GEMINI_API_KEY if self.llm_var.get() == "gemini" else OPENAI_API_KEY
         self.api_key_var = tk.StringVar(value=default_key)
@@ -86,6 +164,10 @@ class EDRGuiApp:
 
         self.root.protocol("WM_DELETE_WINDOW", self._on_close)
         self.root.after(350, self.start_monitoring)
+
+    def _tr(self, key: str) -> str:
+        lang = self.lang_var.get().lower()
+        return I18N.get(lang, I18N["en"]).get(key, key)
 
     def _build_layout(self):
         # Sidebar izquierda
@@ -109,7 +191,7 @@ class EDRGuiApp:
         nav.pack(fill=tk.X, padx=12, pady=(12, 0))
 
         self.nav_btns: Dict[str, ctk.CTkButton] = {}
-        for key, label in [("monitor", "Monitor"), ("assistant", "Asistente"), ("logs", "Registro")]:
+        for key, label in [("monitor", self._tr("nav_monitor")), ("assistant", self._tr("nav_assistant")), ("logs", self._tr("nav_logs"))]:
             btn = ctk.CTkButton(
                 nav,
                 text=label,
@@ -128,6 +210,20 @@ class EDRGuiApp:
         # Controles inferiores del sidebar
         bottom = ctk.CTkFrame(self.sidebar, fg_color="transparent")
         bottom.pack(side=tk.BOTTOM, fill=tk.X, padx=14, pady=16)
+
+        ctk.CTkLabel(bottom, text="Language / Idioma", font=ctk.CTkFont("Segoe UI", 11), text_color=TEXT_MUTED).pack(anchor=tk.W, pady=(0, 4))
+        ctk.CTkSegmentedButton(
+            bottom,
+            values=["EN", "ES"],
+            variable=self.lang_var,
+            command=self._on_lang_change,
+            height=28,
+            fg_color=BG_INPUT,
+            selected_color=BTN_GHOST_HOVER,
+            selected_hover_color="#32323b",
+            unselected_color=BG_INPUT,
+            text_color=TEXT_MAIN,
+        ).pack(fill=tk.X, pady=(0, 10))
 
         ctk.CTkLabel(bottom, text="Sensor", font=ctk.CTkFont("Segoe UI", 11), text_color=TEXT_MUTED).pack(anchor=tk.W, pady=(0, 4))
         self.mode_seg = ctk.CTkSegmentedButton(
@@ -190,6 +286,7 @@ class EDRGuiApp:
         self._build_assistant_tab()
         self._build_logs_tab()
         self._switch_tab("monitor")
+        self._on_lang_change(self.lang_var.get())
 
     def _build_monitor_tab(self):
         frame = ctk.CTkFrame(self.main_area, fg_color="transparent")
@@ -451,6 +548,28 @@ class EDRGuiApp:
             self._append_log(f"[SETUP] Error instalando Sysmon: {exc}")
             return False
 
+    def _on_lang_change(self, _value: str):
+        self.nav_btns["monitor"].configure(text=self._tr("nav_monitor"))
+        self.nav_btns["assistant"].configure(text=self._tr("nav_assistant"))
+        self.nav_btns["logs"].configure(text=self._tr("nav_logs"))
+        if self.sensor is None:
+            self.status_lbl.configure(text=self._tr("stopped"))
+            self.btn_toggle.configure(text=self._tr("start"))
+        else:
+            mode = self.mode_var.get().upper()
+            self.status_lbl.configure(text=f"{self._tr('active')} · {mode}")
+            self.btn_toggle.configure(text=self._tr("stop"))
+        self.btn_freeze.configure(text=self._tr("freeze"))
+        self.btn_resume.configure(text=self._tr("resume"))
+        self.btn_kill.configure(text=self._tr("kill"))
+        self.btn_ask.configure(text=self._tr("send"))
+        self.tree.heading("hora", text=self._tr("col_time"))
+        self.tree.heading("sev", text=self._tr("col_level"))
+        self.tree.heading("tipo", text=self._tr("col_event"))
+        self.tree.heading("origen", text=self._tr("col_origin"))
+        if self.selected_alert is None:
+            self.ctx_lbl.configure(text=self._tr("ctx_none"))
+
     def _on_mode_change(self, _value: str):
         if self.sensor is not None:
             self.stop_monitoring()
@@ -489,16 +608,16 @@ class EDRGuiApp:
         self.sensor_thread.start()
 
         self.status_dot.configure(text_color=DOT_GREEN)
-        self.status_lbl.configure(text=f"Activo · {mode.upper()}", text_color=TEXT_MAIN)
-        self.btn_toggle.configure(text="Detener", fg_color="#3f1d1d", hover_color="#5c2626", text_color="#fca5a5")
+        self.status_lbl.configure(text=f"{self._tr('active')} · {mode.upper()}", text_color=TEXT_MAIN)
+        self.btn_toggle.configure(text=self._tr("stop"), fg_color="#3f1d1d", hover_color="#5c2626", text_color="#fca5a5")
 
     def stop_monitoring(self):
         if self.sensor is not None:
             self.sensor.stop()
             self.sensor = None
         self.status_dot.configure(text_color=DOT_RED)
-        self.status_lbl.configure(text="Detenido", text_color=TEXT_MUTED)
-        self.btn_toggle.configure(text="Iniciar", fg_color=BTN_PRIMARY, hover_color="#d4d4d8", text_color=BTN_PRIMARY_TEXT)
+        self.status_lbl.configure(text=self._tr("stopped"), text_color=TEXT_MUTED)
+        self.btn_toggle.configure(text=self._tr("start"), fg_color=BTN_PRIMARY, hover_color="#d4d4d8", text_color=BTN_PRIMARY_TEXT)
 
     def _on_alert_threadsafe(self, alert: Dict):
         self.root.after(0, self._add_alert, alert)
