@@ -2,66 +2,64 @@
 
 **English** | [Español](README.es.md)
 
-Real-time threat monitor and mini-EDR for **Windows** inspired by **eBPF/Tetragon + ETW + RAG + MCP**. Detects suspicious scripts, ransomware activity, and hidden outbound connections using **process lineage graphs**, **Shannon entropy**, and **local semantic search (RAG)** over **MITRE ATT&CK / LOLBAS** playbooks — freezing suspicious processes before termination and generating forensic reports.
+Lightweight Windows EDR combining Sysmon/ETW event parsing, user-space process monitoring, Shannon entropy ransomware detection, and local MITRE ATT&CK / LOLBAS lookup.
 
 ![Windows AI EDR - Monitor](docs/screenshot_monitor.jpg)
 
-## Dual Telemetry Mode
+## Modes
 
-- **Userspace mode (default, no Admin required):** Uses `psutil` + `watchdog` to monitor new processes, obfuscated command lines, outbound LOLBin connections, and high-entropy encryption bursts.
-- **ETW / Sysmon mode (Admin + Sysmon):** Parses structured XML events from `Microsoft-Windows-Sysmon/Operational` (Event IDs `1, 3, 8, 10, 11, 12-14, 22`) and watches user folders (`WATCH_DIR` and `EXTRA_WATCH_DIRS`, defaulting to `Downloads`). Detects untrusted-path unsigned binaries, system binary masquerading, `CreateRemoteThread` injection, `lsass.exe` access, Registry/`Startup` persistence, suspicious DNS queries, C2 connections, and newly dropped installers/scripts.
+- **Userspace (`--mode userspace`):** Polls new processes with `psutil`, checks LOLBin command lines and outbound sockets, and watches folders with `watchdog` for high-entropy write bursts. Runs without administrator rights.
+- **ETW / Sysmon (`--mode etw`):** Reads structured XML events from `Microsoft-Windows-Sysmon/Operational` via `wevtutil.exe` (Event IDs `1, 3, 8, 10, 11, 12-14, 22`) and monitors `WATCH_DIR` + `Downloads` for unsigned droppers and double-extension payloads. Requires administrator rights and Sysmon.
 
-## Quick Start
+## Features
 
-### 1-Click Launch (no manual setup)
-Download or clone the repository and double-click **`Iniciar_EDR.bat`**.
-It automatically sets up `.env`, creates `.venv` if needed, installs dependencies, and opens the desktop GUI (with built-in **EN / ES** language switch, live AI assistant, and 1-click Sysmon installation for ETW mode).
+- Extracts parent-child process trees and maps processes back to their originating application path.
+- Decodes PowerShell `-EncodedCommand` UTF-16LE payloads automatically.
+- Freezes suspicious processes (`suspend`) before termination while keeping browsers and signed system binaries allowlisted.
+- Local TF-IDF / ChromaDB lookup against `knowledge_base/` MITRE ATT&CK notes, with optional Gemini or OpenAI triage.
+- Saves Markdown incident reports to `incidents/` and sends alerts to Discord or Telegram webhooks.
+- Includes an MCP server (`mcp_server.py`) exposing `get_process_tree`, `check_file_entropy`, `search_mitre_knowledge`, `freeze_process`, `unfreeze_process`, and `terminate_process`.
 
-To run in CLI mode from PowerShell:
+## Setup
+
+Double-click `Iniciar_EDR.bat` to create `.env`, set up `.venv`, and open the GUI, or install manually:
+
 ```powershell
-.\Iniciar_EDR.bat -Cli -Mode userspace
+copy .env.example .env
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
 ```
 
-### Manual Setup (CLI / Custom)
+Optional Sysmon setup (run as Administrator):
 
-1. Copy the environment template:
-   ```powershell
-   copy .env.example .env
-   ```
-   *(Optional: configure `EXTRA_WATCH_DIRS`, `AUTO_SUSPEND=false`, `LLM_PROVIDER=gemini|openai`, or `DISCORD_WEBHOOK_URL` in `.env`).*
-2. Create a virtual environment and install dependencies (Python 3.10+):
-   ```powershell
-   python -m venv .venv
-   .\.venv\Scripts\Activate.ps1
-   pip install -r requirements.txt
-   ```
-3. *(Optional for ETW mode)* Install Sysmon in an **Administrator** PowerShell:
-   ```powershell
-   winget install Microsoft.Sysinternals.Sysmon --accept-package-agreements --accept-source-agreements
-   sysmon64.exe -accepteula -i .\scripts\sysmon_config.xml
-   ```
-4. Start the EDR:
-   ```powershell
-   # Desktop GUI (EN / ES + live AI assistant):
-   python gui.py
+```powershell
+winget install Microsoft.Sysinternals.Sysmon --accept-package-agreements --accept-source-agreements
+sysmon64.exe -accepteula -i .\scripts\sysmon_config.xml
+```
 
-   # CLI (no Admin):
-   python main.py --mode userspace
+Run:
 
-   # CLI (Admin + Sysmon):
-   python main.py --mode etw
+```powershell
+python gui.py
+python main.py --mode userspace
+python main.py --mode etw
+```
 
-   # Background mode (alerts via Discord/Telegram & incidents/):
-   .\scripts\run_background.ps1
-   ```
-5. Test with safe attack simulations in a second terminal:
-   ```powershell
-   .\scripts\simulate_attacks.ps1 -Attack powershell-b64
-   .\scripts\simulate_attacks.ps1 -Attack ransomware-entropy
-   .\scripts\simulate_attacks.ps1 -Attack c2-test
-   ```
+Run tests:
 
-## Included MCP Server
-Connect any MCP-compatible client (Claude Desktop, Cursor, Antigravity) by running `python mcp_server.py` to expose `get_process_tree`, `check_file_entropy`, `search_mitre_knowledge`, `freeze_process`, `unfreeze_process`, and `terminate_process`.
+```powershell
+python -m unittest discover -s tests -v
+```
 
-Full documentation (Spanish): [docs/MANUAL.md](docs/MANUAL.md).
+Safe attack simulations (second terminal):
+
+```powershell
+.\scripts\simulate_attacks.ps1 -Attack powershell-b64
+.\scripts\simulate_attacks.ps1 -Attack ransomware-entropy
+.\scripts\simulate_attacks.ps1 -Attack c2-test
+```
+
+## License
+
+[MIT](LICENSE)

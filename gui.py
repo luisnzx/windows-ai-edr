@@ -63,7 +63,7 @@ I18N = {
         "stat_critical": "Critical",
         "stat_frozen": "Frozen",
         "stat_alerts": "Alerts",
-        "stat_ai": "Live AI",
+        "stat_ai": "Triage",
         "clear": "Clear",
         "activity": "Detected activity",
         "col_time": "Time",
@@ -76,7 +76,7 @@ I18N = {
         "resume": "Resume",
         "kill": "Kill",
         "ignore_app": "Ignore App",
-        "ask_tab_btn": "Ask AI →",
+        "ask_tab_btn": "Ask AI",
         "model": "Model:",
         "api_placeholder": "Optional if set in .env",
         "ctx_none": "Context: No event selected",
@@ -303,7 +303,7 @@ class EDRGuiApp:
         bottom = ctk.CTkFrame(self.sidebar, fg_color="transparent")
         bottom.pack(side=tk.BOTTOM, fill=tk.X, padx=14, pady=16)
 
-        ctk.CTkLabel(bottom, text="Language / Idioma", font=ctk.CTkFont("Segoe UI", 11), text_color=TEXT_MUTED).pack(anchor=tk.W, pady=(0, 4))
+        ctk.CTkLabel(bottom, text="Language", font=ctk.CTkFont("Segoe UI", 11), text_color=TEXT_MUTED).pack(anchor=tk.W, pady=(0, 4))
         ctk.CTkSegmentedButton(
             bottom,
             values=["EN", "ES", "RU", "ZH"],
