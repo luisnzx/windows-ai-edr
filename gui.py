@@ -1,3 +1,4 @@
+import ctypes
 import logging
 import os
 import subprocess
@@ -144,6 +145,7 @@ class EDRGuiApp:
         if os.path.isfile(ICON_PATH):
             try:
                 self.root.iconbitmap(ICON_PATH)
+                self.root.after(200, lambda: self.root.iconbitmap(ICON_PATH))
             except Exception:
                 pass
 
@@ -811,6 +813,11 @@ class EDRGuiApp:
 
 
 def main():
+    if os.name == "nt":
+        try:
+            ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("luisnzx.WindowsAIEDR.App")
+        except Exception:
+            pass
     root = ctk.CTk()
     EDRGuiApp(root)
     root.mainloop()
