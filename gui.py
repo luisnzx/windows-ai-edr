@@ -72,6 +72,7 @@ I18N = {
         "freeze": "Freeze",
         "resume": "Resume",
         "kill": "Terminate",
+        "ignore_app": "Ignore App",
         "ask_tab_btn": "Ask Assistant →",
         "model": "Model:",
         "api_placeholder": "Optional if set in .env",
@@ -109,6 +110,7 @@ I18N = {
         "freeze": "Congelar",
         "resume": "Reanudar",
         "kill": "Terminar",
+        "ignore_app": "Ignorar app",
         "ask_tab_btn": "Consultar en Asistente →",
         "model": "Modelo:",
         "api_placeholder": "Opcional si ya está en .env",
@@ -403,6 +405,9 @@ class EDRGuiApp:
         self.btn_kill = ctk.CTkButton(actions, text="Terminar", width=95, height=32, corner_radius=7, fg_color="#3f1d1d", hover_color="#5c2626", text_color="#fca5a5", state="disabled", command=self._action_kill)
         self.btn_kill.pack(side=tk.LEFT, padx=(0, 6))
 
+        self.btn_ignore = ctk.CTkButton(actions, text=self._tr("ignore_app"), width=95, height=32, corner_radius=7, fg_color=BTN_GHOST, hover_color=BTN_GHOST_HOVER, text_color=TEXT_MUTED, state="disabled", command=self._action_ignore_app)
+        self.btn_ignore.pack(side=tk.LEFT, padx=(0, 6))
+
         ctk.CTkButton(
             actions, text="Consultar en Asistente →", height=32, corner_radius=7,
             fg_color=BTN_PRIMARY, hover_color="#d4d4d8", text_color=BTN_PRIMARY_TEXT,
@@ -562,6 +567,7 @@ class EDRGuiApp:
         self.btn_freeze.configure(text=self._tr("freeze"))
         self.btn_resume.configure(text=self._tr("resume"))
         self.btn_kill.configure(text=self._tr("kill"))
+        self.btn_ignore.configure(text=self._tr("ignore_app"))
         self.btn_ask.configure(text=self._tr("send"))
         self.tree.heading("hora", text=self._tr("col_time"))
         self.tree.heading("sev", text=self._tr("col_level"))
@@ -658,6 +664,7 @@ class EDRGuiApp:
         self.btn_freeze.configure(state=state)
         self.btn_resume.configure(state=state)
         self.btn_kill.configure(state=state)
+        self.btn_ignore.configure(state="normal")
 
         origin_app = alert.get("origin_app", alert["process_name"])
         decoded = alert.get("decoded_cmd", "")
@@ -699,6 +706,16 @@ class EDRGuiApp:
     def _action_kill(self):
         if self.selected_pid > 0 and messagebox.askyesno("Confirmar", f"¿Terminar el proceso PID {self.selected_pid}?"):
             self._append_log(f"[MANUAL] {kill_process(self.selected_pid)}")
+
+    def _action_ignore_app(self):
+        if not self.selected_alert:
+            return
+        origin = self.selected_alert.get("origin_app", "")
+        if origin:
+            self.agent.ignore_origin(origin)
+            if self.selected_pid > 0:
+                resume_process(self.selected_pid)
+            self._append_log(f"[WHITELIST] App ignorada en esta sesión: {origin}")
 
     def _sync_llm_config(self, _value=None):
         prov = self.llm_var.get()

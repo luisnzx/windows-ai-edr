@@ -3,7 +3,8 @@ import json
 import logging
 import re
 from datetime import datetime, timezone
-from typing import Callable, Dict, Optional
+import time
+from typing import Callable, Dict, Optional, Set
 
 import httpx
 
@@ -35,6 +36,12 @@ class EDRAgent:
         self.on_alert = on_alert
         self.llm_provider = LLM_PROVIDER
         self.llm_api_key = GEMINI_API_KEY if LLM_PROVIDER == "gemini" else OPENAI_API_KEY
+        self.ignored_origins: Set[str] = set()
+        self._notify_cooldown: Dict[str, float] = {}
+
+    def ignore_origin(self, origin: str) -> None:
+        if origin:
+            self.ignored_origins.add(origin.lower())
 
     def set_llm_config(self, provider: str, api_key: str = "") -> None:
         self.llm_provider = (provider or "local").lower()
@@ -73,20 +80,23 @@ class EDRAgent:
         )
         try:
             if prov == "gemini":
-                url = (
-                    "https://generativelanguage.googleapis.com/v1beta/models/"
-                    f"gemini-2.0-flash:generateContent?key={key}"
-                )
-                r = httpx.post(
-                    url,
-                    json={
-                        "contents": [{"parts": [{"text": prompt}]}],
-                        "generationConfig": {"responseMimeType": "application/json"},
-                    },
-                    timeout=15.0,
-                )
-                r.raise_for_status()
-                return json.loads(r.json()["candidates"][0]["content"]["parts"][0]["text"])
+                for model in ("gemini-2.5-flash", "gemini-2.5-flash-lite"):
+                    url = (
+                        "https://generativelanguage.googleapis.com/v1beta/models/"
+                        f"{model}:generateContent?key={key}"
+                    )
+                    r = httpx.post(
+                        url,
+                        json={
+                            "contents": [{"parts": [{"text": prompt}]}],
+                            "generationConfig": {"responseMimeType": "application/json"},
+                        },
+                        timeout=15.0,
+                    )
+                    if r.status_code == 404:
+                        continue
+                    r.raise_for_status()
+                    return json.loads(r.json()["candidates"][0]["content"]["parts"][0]["text"])
 
             if prov == "openai":
                 r = httpx.post(
@@ -133,6 +143,10 @@ class EDRAgent:
         lineage = self.graph.snapshot_lineage(event.pid) if event.pid > 0 else []
         tree_text = self.graph.format_tree(lineage)
         origin_app = self.graph.infer_root_origin(lineage, event.process_name, event.cmdline)
+        if origin_app.lower() in self.ignored_origins:
+            if "CONGELADO" in action_status and event.pid > 0:
+                resume_process(event.pid)
+            return
         decoded_cmd = _decode_encoded_powershell(event.cmdline)
 
         # 3. Consulta RAG sobre MITRE ATT&CK / LOLBAS
@@ -182,7 +196,13 @@ class EDRAgent:
         )
 
         report_path = save_forensic_report(f"{best.technique_id}_{event.event_type}", report_md)
-        channels = notify_channels(f"{best.technique_id} - {origin_app}", report_md)
+        now = time.time()
+        notify_key = f"{best.technique_id}:{origin_app}"
+        if now - self._notify_cooldown.get(notify_key, 0.0) >= 15.0:
+            self._notify_cooldown[notify_key] = now
+            channels = notify_channels(f"{best.technique_id} - {origin_app}", report_md)
+        else:
+            channels = ["Rate-limited (15s)"]
 
         if self.on_alert:
             self.on_alert(
@@ -248,17 +268,23 @@ class EDRAgent:
                 key = api_key or GEMINI_API_KEY
                 if not key:
                     return "Falta GEMINI_API_KEY. Configúrala en .env o en el campo API Key de la interfaz."
-                url = (
-                    "https://generativelanguage.googleapis.com/v1beta/models/"
-                    f"gemini-2.0-flash:generateContent?key={key}"
-                )
-                r = httpx.post(
-                    url,
-                    json={"contents": [{"parts": [{"text": prompt}]}]},
-                    timeout=20.0,
-                )
-                r.raise_for_status()
-                return r.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
+                last_err = None
+                for model in ("gemini-2.5-flash", "gemini-2.5-flash-lite"):
+                    url = (
+                        "https://generativelanguage.googleapis.com/v1beta/models/"
+                        f"{model}:generateContent?key={key}"
+                    )
+                    r = httpx.post(
+                        url,
+                        json={"contents": [{"parts": [{"text": prompt}]}]},
+                        timeout=20.0,
+                    )
+                    if r.status_code == 404:
+                        last_err = f"404 en {model}"
+                        continue
+                    r.raise_for_status()
+                    return r.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
+                return f"No se encontró modelo Gemini disponible ({last_err}). Verifica que tu API Key sea de Google AI Studio (AIza...)."
 
             if prov == "openai":
                 key = api_key or OPENAI_API_KEY
@@ -276,7 +302,8 @@ class EDRAgent:
                 r.raise_for_status()
                 return r.json()["choices"][0]["message"]["content"].strip()
         except Exception as exc:
-            return f"Error consultando el modelo ({prov}): {exc}"
+            clean_err = re.sub(r"key=[^&\s'\"]+", "key=***", str(exc))
+            return f"Error consultando el modelo ({prov}): {clean_err}"
 
         # Respaldo local determinista con RAG MITRE si no se usa API externa
         query_text = f"{question} {alert.get('event_type', '') if alert else ''} {alert.get('cmdline', '') if alert else ''}"
