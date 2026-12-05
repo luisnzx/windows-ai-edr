@@ -31,20 +31,20 @@ from edr.sensor_userspace import UserSpaceSensor
 
 ctk.set_appearance_mode("dark")
 
-BG_ROOT = "#0c0c0e"
-BG_SIDEBAR = "#121215"
-BG_CARD = "#16161a"
-BG_INPUT = "#1d1d22"
-BORDER = "#26262c"
-TEXT_MAIN = "#f4f4f5"
-TEXT_MUTED = "#8b8b96"
-BTN_PRIMARY = "#f4f4f5"
-BTN_PRIMARY_TEXT = "#09090b"
-BTN_GHOST = "#1d1d22"
-BTN_GHOST_HOVER = "#27272e"
-DOT_GREEN = "#22c55e"
-DOT_RED = "#ef4444"
-DOT_AMBER = "#f59e0b"
+BG_ROOT = "#0b0c0f"
+BG_SIDEBAR = "#101115"
+BG_CARD = "#121317"
+BG_INPUT = "#18191f"
+BORDER = "#2a2824"
+TEXT_MAIN = "#e7e0cc"
+TEXT_MUTED = "#a19a86"
+BTN_PRIMARY = "#e7e0cc"
+BTN_PRIMARY_TEXT = "#0b0c0f"
+BTN_GHOST = "#1a1c22"
+BTN_GHOST_HOVER = "#24262e"
+DOT_GREEN = "#86b394"
+DOT_RED = "#c96252"
+DOT_AMBER = "#d6a456"
 
 I18N = {
     "en": {
@@ -74,9 +74,9 @@ I18N = {
         "detail_empty": "Select an event from the list to inspect its forensic analysis and process tree.",
         "freeze": "Freeze",
         "resume": "Resume",
-        "kill": "Terminate",
+        "kill": "Kill",
         "ignore_app": "Ignore App",
-        "ask_tab_btn": "Ask Assistant →",
+        "ask_tab_btn": "Ask AI →",
         "model": "Model:",
         "api_placeholder": "Optional if set in .env",
         "ctx_none": "Context: No event selected",
@@ -114,7 +114,7 @@ I18N = {
         "resume": "Reanudar",
         "kill": "Terminar",
         "ignore_app": "Ignorar app",
-        "ask_tab_btn": "Consultar en Asistente →",
+        "ask_tab_btn": "Preguntar IA →",
         "model": "Modelo:",
         "api_placeholder": "Opcional si ya está en .env",
         "ctx_none": "Contexto: Ningún evento seleccionado",
@@ -150,9 +150,9 @@ I18N = {
         "detail_empty": "Выберите событие из списка для просмотра форензик-отчета.",
         "freeze": "Заморозить",
         "resume": "Возобновить",
-        "kill": "Завершить",
+        "kill": "Убить",
         "ignore_app": "Игнорировать",
-        "ask_tab_btn": "Спросить ИИ →",
+        "ask_tab_btn": "ИИ →",
         "model": "Модель:",
         "api_placeholder": "Необязательно (если есть в .env)",
         "ctx_none": "Контекст: событие не выбрано",
@@ -427,6 +427,7 @@ class EDRGuiApp:
 
         style = ttk.Style()
         style.theme_use("clam")
+        style.layout("EDR.Treeview", [("EDR.Treeview.treearea", {"sticky": "nswe"})])
         style.configure(
             "EDR.Treeview",
             background=BG_CARD,
@@ -434,6 +435,7 @@ class EDRGuiApp:
             fieldbackground=BG_CARD,
             rowheight=32,
             borderwidth=0,
+            relief="flat",
             font=("Segoe UI", 10),
         )
         style.configure(
@@ -441,11 +443,12 @@ class EDRGuiApp:
             background=BG_INPUT,
             foreground=TEXT_MUTED,
             borderwidth=0,
+            relief="flat",
             font=("Segoe UI", 9, "bold"),
         )
-        style.map("EDR.Treeview", background=[("selected", "#27272f")], foreground=[("selected", "#ffffff")])
+        style.map("EDR.Treeview", background=[("selected", "#24262e")], foreground=[("selected", "#e7e0cc")])
 
-        tree_wrap = tk.Frame(list_card, bg=BG_CARD)
+        tree_wrap = tk.Frame(list_card, bg=BG_CARD, bd=0, highlightthickness=0)
         tree_wrap.pack(fill=tk.BOTH, expand=True, padx=8, pady=(0, 10))
 
         cols = ("hora", "sev", "tipo", "origen")
@@ -491,21 +494,21 @@ class EDRGuiApp:
         actions = ctk.CTkFrame(detail_card, fg_color="transparent")
         actions.pack(fill=tk.X, padx=14, pady=(0, 14))
 
-        self.btn_freeze = ctk.CTkButton(actions, text="Congelar", width=95, height=32, corner_radius=7, fg_color=BTN_GHOST, hover_color=BTN_GHOST_HOVER, text_color=TEXT_MAIN, state="disabled", command=self._action_freeze)
-        self.btn_freeze.pack(side=tk.LEFT, padx=(0, 6))
+        self.btn_freeze = ctk.CTkButton(actions, text=self._tr("freeze"), width=78, height=30, corner_radius=6, fg_color=BTN_GHOST, hover_color=BTN_GHOST_HOVER, text_color=TEXT_MAIN, state="disabled", command=self._action_freeze)
+        self.btn_freeze.pack(side=tk.LEFT, padx=(0, 5))
 
-        self.btn_resume = ctk.CTkButton(actions, text="Reanudar", width=95, height=32, corner_radius=7, fg_color=BTN_GHOST, hover_color=BTN_GHOST_HOVER, text_color=TEXT_MAIN, state="disabled", command=self._action_resume)
-        self.btn_resume.pack(side=tk.LEFT, padx=(0, 6))
+        self.btn_resume = ctk.CTkButton(actions, text=self._tr("resume"), width=82, height=30, corner_radius=6, fg_color=BTN_GHOST, hover_color=BTN_GHOST_HOVER, text_color=TEXT_MAIN, state="disabled", command=self._action_resume)
+        self.btn_resume.pack(side=tk.LEFT, padx=(0, 5))
 
-        self.btn_kill = ctk.CTkButton(actions, text="Terminar", width=95, height=32, corner_radius=7, fg_color="#3f1d1d", hover_color="#5c2626", text_color="#fca5a5", state="disabled", command=self._action_kill)
-        self.btn_kill.pack(side=tk.LEFT, padx=(0, 6))
+        self.btn_kill = ctk.CTkButton(actions, text=self._tr("kill"), width=76, height=30, corner_radius=6, fg_color="#3b1c1c", hover_color="#542626", text_color="#e5988b", state="disabled", command=self._action_kill)
+        self.btn_kill.pack(side=tk.LEFT, padx=(0, 5))
 
-        self.btn_ignore = ctk.CTkButton(actions, text=self._tr("ignore_app"), width=95, height=32, corner_radius=7, fg_color=BTN_GHOST, hover_color=BTN_GHOST_HOVER, text_color=TEXT_MUTED, state="disabled", command=self._action_ignore_app)
-        self.btn_ignore.pack(side=tk.LEFT, padx=(0, 6))
+        self.btn_ignore = ctk.CTkButton(actions, text=self._tr("ignore_app"), width=90, height=30, corner_radius=6, fg_color=BTN_GHOST, hover_color=BTN_GHOST_HOVER, text_color=TEXT_MUTED, state="disabled", command=self._action_ignore_app)
+        self.btn_ignore.pack(side=tk.LEFT, padx=(0, 5))
 
         self.btn_ask_tab = ctk.CTkButton(
-            actions, text=self._tr("ask_tab_btn"), height=32, corner_radius=7,
-            fg_color=BTN_PRIMARY, hover_color="#d4d4d8", text_color=BTN_PRIMARY_TEXT,
+            actions, text=self._tr("ask_tab_btn"), width=92, height=30, corner_radius=6,
+            fg_color=BTN_PRIMARY, hover_color="#cfc7b2", text_color=BTN_PRIMARY_TEXT,
             font=ctk.CTkFont("Segoe UI", 12, "bold"),
             command=lambda: self._switch_tab("assistant"),
         )
