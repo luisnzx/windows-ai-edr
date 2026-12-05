@@ -20,6 +20,8 @@ from config import (
     SYSMON_CONFIG_PATH,
     TELEGRAM_BOT_TOKEN,
     WATCH_DIR,
+    load_user_settings,
+    save_user_settings,
 )
 from edr.agent import EDRAgent
 from edr.responder import kill_process, resume_process, suspend_process
@@ -155,10 +157,20 @@ class EDRGuiApp:
         self.critical_count: int = 0
         self.current_tab: str = "monitor"
 
-        self.mode_var = tk.StringVar(value="ETW" if EDR_MODE == "etw" else "Userspace")
-        self.lang_var = tk.StringVar(value="EN")
-        self.llm_var = tk.StringVar(value=LLM_PROVIDER if LLM_PROVIDER in ("local", "gemini", "openai") else "local")
-        default_key = GEMINI_API_KEY if self.llm_var.get() == "gemini" else OPENAI_API_KEY
+        saved = load_user_settings()
+        saved_mode = (saved.get("mode") or EDR_MODE or "userspace").lower()
+        saved_lang = (saved.get("language") or "EN").upper()
+        saved_llm = (saved.get("llm_provider") or LLM_PROVIDER or "local").lower()
+
+        self.mode_var = tk.StringVar(value="ETW" if saved_mode == "etw" else "Userspace")
+        self.lang_var = tk.StringVar(value=saved_lang if saved_lang in ("EN", "ES") else "EN")
+        self.llm_var = tk.StringVar(value=saved_llm if saved_llm in ("local", "gemini", "openai") else "local")
+        if self.llm_var.get() == "gemini":
+            default_key = saved.get("gemini_api_key") or GEMINI_API_KEY
+        elif self.llm_var.get() == "openai":
+            default_key = saved.get("openai_api_key") or OPENAI_API_KEY
+        else:
+            default_key = ""
         self.api_key_var = tk.StringVar(value=default_key)
 
         self._build_layout()
@@ -554,6 +566,7 @@ class EDRGuiApp:
             return False
 
     def _on_lang_change(self, _value: str):
+        save_user_settings({"language": self.lang_var.get()})
         self.nav_btns["monitor"].configure(text=self._tr("nav_monitor"))
         self.nav_btns["assistant"].configure(text=self._tr("nav_assistant"))
         self.nav_btns["logs"].configure(text=self._tr("nav_logs"))
@@ -577,6 +590,7 @@ class EDRGuiApp:
             self.ctx_lbl.configure(text=self._tr("ctx_none"))
 
     def _on_mode_change(self, _value: str):
+        save_user_settings({"mode": self.mode_var.get().lower()})
         if self.sensor is not None:
             self.stop_monitoring()
             self.root.after(150, self.start_monitoring)
@@ -720,6 +734,14 @@ class EDRGuiApp:
     def _sync_llm_config(self, _value=None):
         prov = self.llm_var.get()
         key = self.api_key_var.get().strip()
+        if not key:
+            saved = load_user_settings()
+            if prov == "gemini":
+                key = saved.get("gemini_api_key") or GEMINI_API_KEY
+            elif prov == "openai":
+                key = saved.get("openai_api_key") or OPENAI_API_KEY
+            if key:
+                self.api_key_var.set(key)
         self.agent.set_llm_config(prov, key)
         self.lbl_ai_mode.configure(text=prov.capitalize())
 
@@ -782,6 +804,8 @@ class EDRGuiApp:
         self.detail_box.configure(state="disabled")
 
     def _on_close(self):
+        self._sync_llm_config()
+        save_user_settings({"language": self.lang_var.get(), "mode": self.mode_var.get().lower()})
         self.stop_monitoring()
         self.root.destroy()
 

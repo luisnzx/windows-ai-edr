@@ -1,7 +1,11 @@
 .env
+user_settings.json
 __pycache__/
 *.pyc
 incidents/*.md
 sandbox_watch/
 .venv/
 venv/
+dist/
+build/
+*.spec

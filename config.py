@@ -1,3 +1,4 @@
+import json
 import os
 import sys
 from dotenv import load_dotenv
@@ -40,3 +41,26 @@ TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID", "")
 
 os.makedirs(INCIDENTS_DIR, exist_ok=True)
 os.makedirs(WATCH_DIR, exist_ok=True)
+
+SETTINGS_PATH = os.path.join(BASE_DIR, "user_settings.json")
+
+
+def load_user_settings() -> dict:
+    if not os.path.isfile(SETTINGS_PATH):
+        return {}
+    try:
+        with open(SETTINGS_PATH, "r", encoding="utf-8") as f:
+            data = json.load(f)
+            return data if isinstance(data, dict) else {}
+    except Exception:
+        return {}
+
+
+def save_user_settings(updates: dict) -> None:
+    data = load_user_settings()
+    data.update(updates)
+    try:
+        with open(SETTINGS_PATH, "w", encoding="utf-8") as f:
+            json.dump(data, f, indent=2, ensure_ascii=False)
+    except Exception:
+        pass

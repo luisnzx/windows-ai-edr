@@ -8,7 +8,14 @@ from typing import Callable, Dict, Optional, Set
 
 import httpx
 
-from config import GEMINI_API_KEY, KNOWLEDGE_DIR, LLM_PROVIDER, OPENAI_API_KEY
+from config import (
+    GEMINI_API_KEY,
+    KNOWLEDGE_DIR,
+    LLM_PROVIDER,
+    OPENAI_API_KEY,
+    load_user_settings,
+    save_user_settings,
+)
 from edr.process_graph import ProcessGraph
 from edr.rag_mitre import MitreMatch, MitreRAG
 from edr.responder import notify_channels, resume_process, save_forensic_report, suspend_process
@@ -34,23 +41,37 @@ class EDRAgent:
         self.rag = MitreRAG(KNOWLEDGE_DIR)
         self.graph = ProcessGraph()
         self.on_alert = on_alert
-        self.llm_provider = LLM_PROVIDER
-        self.llm_api_key = GEMINI_API_KEY if LLM_PROVIDER == "gemini" else OPENAI_API_KEY
-        self.ignored_origins: Set[str] = set()
+        saved = load_user_settings()
+        self.llm_provider = (saved.get("llm_provider") or LLM_PROVIDER or "local").lower()
+        if self.llm_provider == "gemini":
+            self.llm_api_key = saved.get("gemini_api_key") or GEMINI_API_KEY
+        elif self.llm_provider == "openai":
+            self.llm_api_key = saved.get("openai_api_key") or OPENAI_API_KEY
+        else:
+            self.llm_api_key = ""
+        self.ignored_origins: Set[str] = {str(x).lower() for x in saved.get("ignored_origins", []) if x}
         self._notify_cooldown: Dict[str, float] = {}
 
     def ignore_origin(self, origin: str) -> None:
         if origin:
             self.ignored_origins.add(origin.lower())
+            save_user_settings({"ignored_origins": sorted(self.ignored_origins)})
 
     def set_llm_config(self, provider: str, api_key: str = "") -> None:
         self.llm_provider = (provider or "local").lower()
+        saved = load_user_settings()
+        updates = {"llm_provider": self.llm_provider}
         if api_key:
             self.llm_api_key = api_key
+            if self.llm_provider == "gemini":
+                updates["gemini_api_key"] = api_key
+            elif self.llm_provider == "openai":
+                updates["openai_api_key"] = api_key
         elif self.llm_provider == "gemini":
-            self.llm_api_key = GEMINI_API_KEY
+            self.llm_api_key = saved.get("gemini_api_key") or GEMINI_API_KEY
         elif self.llm_provider == "openai":
-            self.llm_api_key = OPENAI_API_KEY
+            self.llm_api_key = saved.get("openai_api_key") or OPENAI_API_KEY
+        save_user_settings(updates)
 
     def _triage_with_llm(
         self,
