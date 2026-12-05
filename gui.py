@@ -32,7 +32,7 @@ from edr.sensor_userspace import UserSpaceSensor
 ctk.set_appearance_mode("dark")
 
 BG_ROOT = "#0b0c0f"
-BG_SIDEBAR = "#101115"
+BG_BAR = "#101115"
 BG_CARD = "#121317"
 BG_INPUT = "#18191f"
 BORDER = "#2a2824"
@@ -53,34 +53,31 @@ I18N = {
         "nav_monitor": "Monitor",
         "nav_assistant": "Assistant",
         "nav_logs": "Logs",
-        "sensor": "Sensor",
-        "language": "Language",
         "start": "Start",
         "stop": "Stop",
-        "background": "Background",
-        "open_incidents": "Open incidents",
+        "background": "Hide",
+        "open_incidents": "Incidents",
         "stat_events": "Events",
         "stat_critical": "Critical",
         "stat_frozen": "Frozen",
         "stat_alerts": "Alerts",
         "stat_ai": "Triage",
         "clear": "Clear",
-        "activity": "Detected activity",
+        "activity": "Events",
         "col_time": "Time",
-        "col_level": "Level",
-        "col_event": "Event",
-        "col_origin": "App / Origin",
-        "detail_title": "Analysis details",
-        "detail_empty": "Select an event from the list to inspect its forensic analysis and process tree.",
+        "col_level": "Severity",
+        "col_event": "Type",
+        "col_origin": "Process / App",
+        "detail_title": "Details",
+        "detail_empty": "Select an event from the table to view process lineage, decoded payload, and forensic details.",
         "freeze": "Freeze",
         "resume": "Resume",
         "kill": "Kill",
         "ignore_app": "Ignore App",
         "ask_tab_btn": "Ask AI",
         "model": "Model:",
-        "api_placeholder": "Optional if set in .env",
-        "ctx_none": "Context: No event selected",
-        "chat_intro": "Select any detection in Monitor and ask here if it is safe, what it is doing, or whether to revert it.\n\n",
+        "ctx_none": "No event selected",
+        "chat_intro": "Select an event in Monitor and ask about its behavior or whether to resume/kill it.\n\n",
         "default_q": "What is this process doing? Is it safe or should I revert it?",
         "send": "Send",
         "watching": "Watching",
@@ -91,34 +88,31 @@ I18N = {
         "nav_monitor": "Monitor",
         "nav_assistant": "Asistente",
         "nav_logs": "Registro",
-        "sensor": "Sensor",
-        "language": "Idioma",
         "start": "Iniciar",
         "stop": "Detener",
-        "background": "Segundo plano",
-        "open_incidents": "Abrir incidentes",
+        "background": "Ocultar",
+        "open_incidents": "Incidentes",
         "stat_events": "Eventos",
         "stat_critical": "Críticos",
         "stat_frozen": "Congelados",
         "stat_alerts": "Alertas",
-        "stat_ai": "IA en vivo",
+        "stat_ai": "Triaje",
         "clear": "Limpiar",
-        "activity": "Actividad detectada",
+        "activity": "Eventos",
         "col_time": "Hora",
         "col_level": "Nivel",
-        "col_event": "Evento",
-        "col_origin": "App / Origen",
-        "detail_title": "Detalle del análisis",
-        "detail_empty": "Selecciona un evento de la lista para ver el análisis forense y el árbol de procesos.",
+        "col_event": "Tipo",
+        "col_origin": "Proceso / App",
+        "detail_title": "Detalle",
+        "detail_empty": "Selecciona un evento de la tabla para ver el linaje de procesos y el informe forense.",
         "freeze": "Congelar",
         "resume": "Reanudar",
         "kill": "Terminar",
-        "ignore_app": "Ignorar app",
-        "ask_tab_btn": "Preguntar IA →",
+        "ignore_app": "Ignorar",
+        "ask_tab_btn": "Preguntar IA",
         "model": "Modelo:",
-        "api_placeholder": "Opcional si ya está en .env",
-        "ctx_none": "Contexto: Ningún evento seleccionado",
-        "chat_intro": "Selecciona cualquier detección en Monitor y pregunta aquí si es segura, qué está haciendo o si conviene revertirla.\n\n",
+        "ctx_none": "Ningún evento seleccionado",
+        "chat_intro": "Selecciona un evento en Monitor y pregunta aquí si es seguro o si conviene revertirlo.\n\n",
         "default_q": "¿Qué está haciendo este proceso? ¿Es seguro o lo revierto?",
         "send": "Enviar",
         "watching": "Vigilando",
@@ -129,33 +123,30 @@ I18N = {
         "nav_monitor": "Монитор",
         "nav_assistant": "Ассистент",
         "nav_logs": "Журнал",
-        "sensor": "Сенсор",
-        "language": "Язык",
         "start": "Запуск",
         "stop": "Стоп",
-        "background": "Фоновый режим",
-        "open_incidents": "Инциденты",
+        "background": "Скрыть",
+        "open_incidents": "Отчёты",
         "stat_events": "События",
         "stat_critical": "Критич.",
         "stat_frozen": "Заморожено",
         "stat_alerts": "Оповещения",
-        "stat_ai": "ИИ-анализ",
+        "stat_ai": "Анализ",
         "clear": "Очистить",
-        "activity": "Обнаруженная активность",
+        "activity": "События",
         "col_time": "Время",
         "col_level": "Уровень",
-        "col_event": "Событие",
-        "col_origin": "Приложение",
-        "detail_title": "Детали анализа",
-        "detail_empty": "Выберите событие из списка для просмотра форензик-отчета.",
+        "col_event": "Тип",
+        "col_origin": "Процесс / Прил.",
+        "detail_title": "Детали",
+        "detail_empty": "Выберите событие из таблицы для просмотра дерева процессов и отчёта.",
         "freeze": "Заморозить",
         "resume": "Возобновить",
         "kill": "Убить",
         "ignore_app": "Игнорировать",
-        "ask_tab_btn": "ИИ →",
+        "ask_tab_btn": "Спросить ИИ",
         "model": "Модель:",
-        "api_placeholder": "Необязательно (если есть в .env)",
-        "ctx_none": "Контекст: событие не выбрано",
+        "ctx_none": "Событие не выбрано",
         "chat_intro": "Выберите событие в Мониторе и спросите здесь, безопасно ли оно.\n\n",
         "default_q": "Что делает этот процесс? Это безопасно или отменить?",
         "send": "Отправить",
@@ -165,36 +156,33 @@ I18N = {
         "stopped": "已停止",
         "active": "运行中",
         "nav_monitor": "监控",
-        "nav_assistant": "AI 助手",
+        "nav_assistant": "助手",
         "nav_logs": "日志",
-        "sensor": "传感器",
-        "language": "语言",
         "start": "启动",
         "stop": "停止",
-        "background": "后台运行",
-        "open_incidents": "打开报告目录",
+        "background": "隐藏",
+        "open_incidents": "报告",
         "stat_events": "事件",
         "stat_critical": "严重",
         "stat_frozen": "已冻结",
         "stat_alerts": "通知",
-        "stat_ai": "实时 AI",
+        "stat_ai": "分析",
         "clear": "清空",
-        "activity": "检测到的活动",
+        "activity": "事件列表",
         "col_time": "时间",
         "col_level": "级别",
-        "col_event": "事件",
-        "col_origin": "应用 / 来源",
-        "detail_title": "分析详情",
-        "detail_empty": "从列表中选择一个事件以查看取证分析和进程树。",
+        "col_event": "类型",
+        "col_origin": "进程 / 应用",
+        "detail_title": "详情",
+        "detail_empty": "从列表中选择一个事件以查看进程树和取证详情。",
         "freeze": "冻结",
         "resume": "恢复",
         "kill": "终止",
-        "ignore_app": "忽略应用",
-        "ask_tab_btn": "询问 AI →",
+        "ignore_app": "忽略",
+        "ask_tab_btn": "询问 AI",
         "model": "模型:",
-        "api_placeholder": "已在 .env 配置则留空",
-        "ctx_none": "上下文: 未选择事件",
-        "chat_intro": "在监控中选择任意检测项，在此询问是否安全或是否需要恢复。\n\n",
+        "ctx_none": "未选择事件",
+        "chat_intro": "在监控中选择一个事件，在此询问是否安全或是否恢复。\n\n",
         "default_q": "这个进程在做什么？它安全吗，还是应该恢复/终止？",
         "send": "发送",
         "watching": "正在监控",
@@ -215,8 +203,8 @@ class EDRGuiApp:
     def __init__(self, root: ctk.CTk):
         self.root = root
         self.root.title("Windows AI EDR")
-        self.root.geometry("1200x760")
-        self.root.minsize(960, 600)
+        self.root.geometry("1220x760")
+        self.root.minsize(980, 600)
         self.root.configure(fg_color=BG_ROOT)
         if os.path.isfile(ICON_PATH):
             try:
@@ -262,118 +250,82 @@ class EDRGuiApp:
         return I18N.get(lang, I18N["en"]).get(key, key)
 
     def _build_layout(self):
-        # Sidebar izquierda
-        self.sidebar = ctk.CTkFrame(self.root, width=220, corner_radius=0, fg_color=BG_SIDEBAR, border_width=1, border_color=BORDER)
-        self.sidebar.pack(side=tk.LEFT, fill=tk.Y)
-        self.sidebar.pack_propagate(False)
+        # Top command bar (compact, native desktop feel)
+        topbar = ctk.CTkFrame(self.root, height=48, corner_radius=0, fg_color=BG_BAR, border_width=1, border_color=BORDER)
+        topbar.pack(fill=tk.X)
+        topbar.pack_propagate(False)
 
-        brand = ctk.CTkFrame(self.sidebar, fg_color="transparent")
-        brand.pack(fill=tk.X, padx=18, pady=(20, 12))
-        ctk.CTkLabel(brand, text="Windows AI EDR", font=ctk.CTkFont("Segoe UI", 16, "bold"), text_color=TEXT_MAIN).pack(anchor=tk.W)
+        left_grp = ctk.CTkFrame(topbar, fg_color="transparent")
+        left_grp.pack(side=tk.LEFT, padx=14)
+        ctk.CTkLabel(left_grp, text="Windows AI EDR", font=ctk.CTkFont("Georgia", 15, "bold"), text_color=TEXT_MAIN).pack(side=tk.LEFT)
+        self.status_dot = ctk.CTkLabel(left_grp, text="●", font=ctk.CTkFont(size=10), text_color=DOT_RED)
+        self.status_dot.pack(side=tk.LEFT, padx=(10, 4))
+        self.status_lbl = ctk.CTkLabel(left_grp, text=self._tr("stopped"), font=ctk.CTkFont("Segoe UI", 11), text_color=TEXT_MUTED)
+        self.status_lbl.pack(side=tk.LEFT)
 
-        status_row = ctk.CTkFrame(brand, fg_color="transparent")
-        status_row.pack(fill=tk.X, pady=(6, 0))
-        self.status_dot = ctk.CTkLabel(status_row, text="●", font=ctk.CTkFont(size=11), text_color=DOT_RED)
-        self.status_dot.pack(side=tk.LEFT)
-        self.status_lbl = ctk.CTkLabel(status_row, text="Detenido", font=ctk.CTkFont("Segoe UI", 12), text_color=TEXT_MUTED)
-        self.status_lbl.pack(side=tk.LEFT, padx=(6, 0))
-
-        # Navegación
-        nav = ctk.CTkFrame(self.sidebar, fg_color="transparent")
-        nav.pack(fill=tk.X, padx=12, pady=(12, 0))
-
+        # Center navigation tabs
+        nav_grp = ctk.CTkFrame(topbar, fg_color="transparent")
+        nav_grp.pack(side=tk.LEFT, padx=24)
         self.nav_btns: Dict[str, ctk.CTkButton] = {}
-        for key, label in [("monitor", self._tr("nav_monitor")), ("assistant", self._tr("nav_assistant")), ("logs", self._tr("nav_logs"))]:
+        for key in ("monitor", "assistant", "logs"):
             btn = ctk.CTkButton(
-                nav,
-                text=label,
-                anchor="w",
-                height=36,
-                corner_radius=8,
-                font=ctk.CTkFont("Segoe UI", 13),
+                nav_grp,
+                text=self._tr(f"nav_{key}"),
+                width=82,
+                height=30,
+                corner_radius=4,
+                font=ctk.CTkFont("Segoe UI", 12),
                 fg_color="transparent",
                 hover_color=BTN_GHOST_HOVER,
                 text_color=TEXT_MUTED,
                 command=lambda k=key: self._switch_tab(k),
             )
-            btn.pack(fill=tk.X, pady=2)
+            btn.pack(side=tk.LEFT, padx=2)
             self.nav_btns[key] = btn
 
-        # Controles inferiores del sidebar
-        bottom = ctk.CTkFrame(self.sidebar, fg_color="transparent")
-        bottom.pack(side=tk.BOTTOM, fill=tk.X, padx=14, pady=16)
-
-        ctk.CTkLabel(bottom, text="Language", font=ctk.CTkFont("Segoe UI", 11), text_color=TEXT_MUTED).pack(anchor=tk.W, pady=(0, 4))
-        ctk.CTkSegmentedButton(
-            bottom,
-            values=["EN", "ES", "RU", "ZH"],
-            variable=self.lang_var,
-            command=self._on_lang_change,
-            height=28,
-            fg_color=BG_INPUT,
-            selected_color=BTN_GHOST_HOVER,
-            selected_hover_color="#32323b",
-            unselected_color=BG_INPUT,
-            text_color=TEXT_MAIN,
-        ).pack(fill=tk.X, pady=(0, 10))
-
-        ctk.CTkLabel(bottom, text="Sensor", font=ctk.CTkFont("Segoe UI", 11), text_color=TEXT_MUTED).pack(anchor=tk.W, pady=(0, 4))
-        self.mode_seg = ctk.CTkSegmentedButton(
-            bottom,
-            values=["ETW", "Userspace"],
-            variable=self.mode_var,
-            command=self._on_mode_change,
-            height=30,
-            fg_color=BG_INPUT,
-            selected_color=BTN_GHOST_HOVER,
-            selected_hover_color="#32323b",
-            unselected_color=BG_INPUT,
-            text_color=TEXT_MAIN,
-        )
-        self.mode_seg.pack(fill=tk.X, pady=(0, 12))
+        # Right controls
+        right_grp = ctk.CTkFrame(topbar, fg_color="transparent")
+        right_grp.pack(side=tk.RIGHT, padx=14)
 
         self.btn_toggle = ctk.CTkButton(
-            bottom,
-            text="Iniciar",
-            height=36,
-            corner_radius=8,
-            font=ctk.CTkFont("Segoe UI", 13, "bold"),
-            fg_color=BTN_PRIMARY,
-            hover_color="#d4d4d8",
-            text_color=BTN_PRIMARY_TEXT,
-            command=self.toggle_monitoring,
+            right_grp, text=self._tr("start"), width=74, height=28, corner_radius=4,
+            font=ctk.CTkFont("Segoe UI", 11, "bold"), fg_color=BTN_PRIMARY, hover_color="#cfc7b2",
+            text_color=BTN_PRIMARY_TEXT, command=self.toggle_monitoring,
         )
-        self.btn_toggle.pack(fill=tk.X, pady=(0, 8))
+        self.btn_toggle.pack(side=tk.RIGHT, padx=(6, 0))
 
         self.btn_bg = ctk.CTkButton(
-            bottom,
-            text=self._tr("background"),
-            height=32,
-            corner_radius=8,
-            font=ctk.CTkFont("Segoe UI", 12),
-            fg_color=BTN_GHOST,
-            hover_color=BTN_GHOST_HOVER,
-            text_color=TEXT_MAIN,
-            command=self.hide_to_background,
+            right_grp, text=self._tr("background"), width=62, height=28, corner_radius=4,
+            font=ctk.CTkFont("Segoe UI", 11), fg_color=BTN_GHOST, hover_color=BTN_GHOST_HOVER,
+            text_color=TEXT_MAIN, command=self.hide_to_background,
         )
-        self.btn_bg.pack(fill=tk.X, pady=(0, 6))
+        self.btn_bg.pack(side=tk.RIGHT, padx=4)
 
         self.btn_open_inc = ctk.CTkButton(
-            bottom,
-            text=self._tr("open_incidents"),
-            height=32,
-            corner_radius=8,
-            font=ctk.CTkFont("Segoe UI", 12),
-            fg_color="transparent",
-            hover_color=BTN_GHOST_HOVER,
-            text_color=TEXT_MUTED,
-            command=self.open_incidents_dir,
+            right_grp, text=self._tr("open_incidents"), width=72, height=28, corner_radius=4,
+            font=ctk.CTkFont("Segoe UI", 11), fg_color=BTN_GHOST, hover_color=BTN_GHOST_HOVER,
+            text_color=TEXT_MUTED, command=self.open_incidents_dir,
         )
-        self.btn_open_inc.pack(fill=tk.X)
+        self.btn_open_inc.pack(side=tk.RIGHT, padx=4)
 
-        # Contenedor principal
+        self.mode_seg = ctk.CTkSegmentedButton(
+            right_grp, values=["ETW", "Userspace"], variable=self.mode_var,
+            command=self._on_mode_change, height=28, corner_radius=4,
+            fg_color=BG_INPUT, selected_color=BTN_GHOST_HOVER, selected_hover_color="#30323c",
+            unselected_color=BG_INPUT, text_color=TEXT_MAIN, font=ctk.CTkFont("Segoe UI", 11),
+        )
+        self.mode_seg.pack(side=tk.RIGHT, padx=6)
+
+        ctk.CTkSegmentedButton(
+            right_grp, values=["EN", "ES", "RU", "ZH"], variable=self.lang_var,
+            command=self._on_lang_change, height=28, corner_radius=4,
+            fg_color=BG_INPUT, selected_color=BTN_GHOST_HOVER, selected_hover_color="#30323c",
+            unselected_color=BG_INPUT, text_color=TEXT_MAIN, font=ctk.CTkFont("Segoe UI", 11),
+        ).pack(side=tk.RIGHT, padx=4)
+
+        # Main workspace
         self.main_area = ctk.CTkFrame(self.root, fg_color=BG_ROOT, corner_radius=0)
-        self.main_area.pack(side=tk.RIGHT, fill=tk.BOTH, expand=True)
+        self.main_area.pack(fill=tk.BOTH, expand=True)
 
         self.tabs: Dict[str, ctk.CTkFrame] = {}
         self._build_monitor_tab()
@@ -386,9 +338,9 @@ class EDRGuiApp:
         frame = ctk.CTkFrame(self.main_area, fg_color="transparent")
         self.tabs["monitor"] = frame
 
-        # Barra de métricas minimalista
-        top_bar = ctk.CTkFrame(frame, fg_color=BG_CARD, corner_radius=10, border_width=1, border_color=BORDER)
-        top_bar.pack(fill=tk.X, padx=20, pady=(18, 12))
+        # Compact inline stats strip
+        top_bar = ctk.CTkFrame(frame, fg_color=BG_CARD, corner_radius=4, border_width=1, border_color=BORDER)
+        top_bar.pack(fill=tk.X, padx=14, pady=(12, 10))
 
         self.lbl_total, self.lbl_total_title = self._stat_item(top_bar, self._tr("stat_events"), "0")
         self.lbl_crit, self.lbl_crit_title = self._stat_item(top_bar, self._tr("stat_critical"), "0")
@@ -398,32 +350,24 @@ class EDRGuiApp:
         self.lbl_ai_mode, self.lbl_ai_title = self._stat_item(top_bar, self._tr("stat_ai"), self.llm_var.get().capitalize())
 
         self.btn_clear = ctk.CTkButton(
-            top_bar,
-            text=self._tr("clear"),
-            width=72,
-            height=28,
-            corner_radius=6,
-            font=ctk.CTkFont("Segoe UI", 12),
-            fg_color=BTN_GHOST,
-            hover_color=BTN_GHOST_HOVER,
-            text_color=TEXT_MUTED,
-            command=self.clear_alerts,
+            top_bar, text=self._tr("clear"), width=68, height=26, corner_radius=4,
+            font=ctk.CTkFont("Segoe UI", 11), fg_color=BTN_GHOST, hover_color=BTN_GHOST_HOVER,
+            text_color=TEXT_MUTED, command=self.clear_alerts,
         )
-        self.btn_clear.pack(side=tk.RIGHT, padx=14, pady=10)
+        self.btn_clear.pack(side=tk.RIGHT, padx=12, pady=8)
 
-        # Cuerpo dividido: Lista de eventos | Detalle
+        # Split pane: Event Table | Forensic Details
         body = ctk.CTkFrame(frame, fg_color="transparent")
-        body.pack(fill=tk.BOTH, expand=True, padx=20, pady=(0, 18))
+        body.pack(fill=tk.BOTH, expand=True, padx=14, pady=(0, 14))
         body.grid_columnconfigure(0, weight=5)
         body.grid_columnconfigure(1, weight=6)
         body.grid_rowconfigure(0, weight=1)
 
-        # Lista izquierda
-        list_card = ctk.CTkFrame(body, fg_color=BG_CARD, corner_radius=10, border_width=1, border_color=BORDER)
+        list_card = ctk.CTkFrame(body, fg_color=BG_CARD, corner_radius=4, border_width=1, border_color=BORDER)
         list_card.grid(row=0, column=0, sticky="nsew", padx=(0, 10))
 
-        self.lbl_activity = ctk.CTkLabel(list_card, text=self._tr("activity"), font=ctk.CTkFont("Segoe UI", 13, "bold"), text_color=TEXT_MAIN)
-        self.lbl_activity.pack(anchor=tk.W, padx=14, pady=(12, 8))
+        self.lbl_activity = ctk.CTkLabel(list_card, text=self._tr("activity"), font=ctk.CTkFont("Georgia", 13, "bold"), text_color=TEXT_MAIN)
+        self.lbl_activity.pack(anchor=tk.W, padx=12, pady=(10, 6))
 
         style = ttk.Style()
         style.theme_use("clam")
@@ -433,7 +377,7 @@ class EDRGuiApp:
             background=BG_CARD,
             foreground=TEXT_MAIN,
             fieldbackground=BG_CARD,
-            rowheight=32,
+            rowheight=30,
             borderwidth=0,
             relief="flat",
             font=("Segoe UI", 10),
@@ -449,67 +393,60 @@ class EDRGuiApp:
         style.map("EDR.Treeview", background=[("selected", "#24262e")], foreground=[("selected", "#e7e0cc")])
 
         tree_wrap = tk.Frame(list_card, bg=BG_CARD, bd=0, highlightthickness=0)
-        tree_wrap.pack(fill=tk.BOTH, expand=True, padx=8, pady=(0, 10))
+        tree_wrap.pack(fill=tk.BOTH, expand=True, padx=6, pady=(0, 8))
 
         cols = ("hora", "sev", "tipo", "origen")
         self.tree = ttk.Treeview(tree_wrap, columns=cols, show="headings", style="EDR.Treeview", selectmode="browse")
-        self.tree.heading("hora", text="Hora")
-        self.tree.heading("sev", text="Nivel")
-        self.tree.heading("tipo", text="Evento")
-        self.tree.heading("origen", text="App / Origen")
+        self.tree.heading("hora", text=self._tr("col_time"))
+        self.tree.heading("sev", text=self._tr("col_level"))
+        self.tree.heading("tipo", text=self._tr("col_event"))
+        self.tree.heading("origen", text=self._tr("col_origin"))
 
         self.tree.column("hora", width=65, anchor=tk.W)
         self.tree.column("sev", width=70, anchor=tk.W)
-        self.tree.column("tipo", width=135, anchor=tk.W)
-        self.tree.column("origen", width=165, anchor=tk.W)
+        self.tree.column("tipo", width=140, anchor=tk.W)
+        self.tree.column("origen", width=180, anchor=tk.W)
 
-        self.tree.tag_configure("critical", foreground="#f87171")
-        self.tree.tag_configure("high", foreground="#fbbf24")
-        self.tree.tag_configure("medium", foreground="#a1a1aa")
+        self.tree.tag_configure("critical", foreground="#c96252")
+        self.tree.tag_configure("high", foreground="#d6a456")
+        self.tree.tag_configure("medium", foreground="#a19a86")
 
         self.tree.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
         self.tree.bind("<<TreeviewSelect>>", self._on_select_alert)
 
-        # Detalle derecha
-        detail_card = ctk.CTkFrame(body, fg_color=BG_CARD, corner_radius=10, border_width=1, border_color=BORDER)
+        detail_card = ctk.CTkFrame(body, fg_color=BG_CARD, corner_radius=4, border_width=1, border_color=BORDER)
         detail_card.grid(row=0, column=1, sticky="nsew")
 
-        self.lbl_detail_title = ctk.CTkLabel(detail_card, text=self._tr("detail_title"), font=ctk.CTkFont("Segoe UI", 13, "bold"), text_color=TEXT_MAIN)
-        self.lbl_detail_title.pack(anchor=tk.W, padx=16, pady=(12, 8))
+        self.lbl_detail_title = ctk.CTkLabel(detail_card, text=self._tr("detail_title"), font=ctk.CTkFont("Georgia", 13, "bold"), text_color=TEXT_MAIN)
+        self.lbl_detail_title.pack(anchor=tk.W, padx=14, pady=(10, 6))
 
         self.detail_box = ctk.CTkTextbox(
-            detail_card,
-            fg_color=BG_ROOT,
-            text_color=TEXT_MAIN,
-            border_width=1,
-            border_color=BORDER,
-            corner_radius=8,
-            font=ctk.CTkFont("Consolas", 12),
-            wrap="word",
+            detail_card, fg_color=BG_ROOT, text_color=TEXT_MAIN, border_width=1,
+            border_color=BORDER, corner_radius=4, font=ctk.CTkFont("Consolas", 12), wrap="word",
         )
-        self.detail_box.pack(fill=tk.BOTH, expand=True, padx=14, pady=(0, 12))
-        self.detail_box.insert("1.0", "Selecciona un evento de la lista para ver el análisis forense y el árbol de procesos.")
+        self.detail_box.pack(fill=tk.BOTH, expand=True, padx=12, pady=(0, 10))
+        self.detail_box.insert("1.0", self._tr("detail_empty"))
         self.detail_box.configure(state="disabled")
 
         actions = ctk.CTkFrame(detail_card, fg_color="transparent")
-        actions.pack(fill=tk.X, padx=14, pady=(0, 14))
+        actions.pack(fill=tk.X, padx=12, pady=(0, 12))
 
-        self.btn_freeze = ctk.CTkButton(actions, text=self._tr("freeze"), width=78, height=30, corner_radius=6, fg_color=BTN_GHOST, hover_color=BTN_GHOST_HOVER, text_color=TEXT_MAIN, state="disabled", command=self._action_freeze)
+        self.btn_freeze = ctk.CTkButton(actions, text=self._tr("freeze"), width=74, height=28, corner_radius=4, fg_color=BTN_GHOST, hover_color=BTN_GHOST_HOVER, text_color=TEXT_MAIN, state="disabled", command=self._action_freeze)
         self.btn_freeze.pack(side=tk.LEFT, padx=(0, 5))
 
-        self.btn_resume = ctk.CTkButton(actions, text=self._tr("resume"), width=82, height=30, corner_radius=6, fg_color=BTN_GHOST, hover_color=BTN_GHOST_HOVER, text_color=TEXT_MAIN, state="disabled", command=self._action_resume)
+        self.btn_resume = ctk.CTkButton(actions, text=self._tr("resume"), width=78, height=28, corner_radius=4, fg_color=BTN_GHOST, hover_color=BTN_GHOST_HOVER, text_color=TEXT_MAIN, state="disabled", command=self._action_resume)
         self.btn_resume.pack(side=tk.LEFT, padx=(0, 5))
 
-        self.btn_kill = ctk.CTkButton(actions, text=self._tr("kill"), width=76, height=30, corner_radius=6, fg_color="#3b1c1c", hover_color="#542626", text_color="#e5988b", state="disabled", command=self._action_kill)
+        self.btn_kill = ctk.CTkButton(actions, text=self._tr("kill"), width=68, height=28, corner_radius=4, fg_color="#3b1c1c", hover_color="#542626", text_color="#e5988b", state="disabled", command=self._action_kill)
         self.btn_kill.pack(side=tk.LEFT, padx=(0, 5))
 
-        self.btn_ignore = ctk.CTkButton(actions, text=self._tr("ignore_app"), width=90, height=30, corner_radius=6, fg_color=BTN_GHOST, hover_color=BTN_GHOST_HOVER, text_color=TEXT_MUTED, state="disabled", command=self._action_ignore_app)
+        self.btn_ignore = ctk.CTkButton(actions, text=self._tr("ignore_app"), width=86, height=28, corner_radius=4, fg_color=BTN_GHOST, hover_color=BTN_GHOST_HOVER, text_color=TEXT_MUTED, state="disabled", command=self._action_ignore_app)
         self.btn_ignore.pack(side=tk.LEFT, padx=(0, 5))
 
         self.btn_ask_tab = ctk.CTkButton(
-            actions, text=self._tr("ask_tab_btn"), width=92, height=30, corner_radius=6,
+            actions, text=self._tr("ask_tab_btn"), width=86, height=28, corner_radius=4,
             fg_color=BTN_PRIMARY, hover_color="#cfc7b2", text_color=BTN_PRIMARY_TEXT,
-            font=ctk.CTkFont("Segoe UI", 12, "bold"),
+            font=ctk.CTkFont("Segoe UI", 11, "bold"),
             command=lambda: self._switch_tab("assistant"),
         )
         self.btn_ask_tab.pack(side=tk.RIGHT)
@@ -518,52 +455,52 @@ class EDRGuiApp:
         frame = ctk.CTkFrame(self.main_area, fg_color="transparent")
         self.tabs["assistant"] = frame
 
-        header = ctk.CTkFrame(frame, fg_color=BG_CARD, corner_radius=10, border_width=1, border_color=BORDER)
-        header.pack(fill=tk.X, padx=20, pady=(18, 12))
+        header = ctk.CTkFrame(frame, fg_color=BG_CARD, corner_radius=4, border_width=1, border_color=BORDER)
+        header.pack(fill=tk.X, padx=14, pady=(12, 10))
 
         self.lbl_model = ctk.CTkLabel(header, text=self._tr("model"), font=ctk.CTkFont("Segoe UI", 12), text_color=TEXT_MUTED)
-        self.lbl_model.pack(side=tk.LEFT, padx=(14, 6), pady=12)
+        self.lbl_model.pack(side=tk.LEFT, padx=(12, 6), pady=10)
         ctk.CTkOptionMenu(
             header, values=["local", "gemini", "openai"], variable=self.llm_var,
-            command=self._sync_llm_config,
-            width=110, height=30, fg_color=BG_INPUT, button_color=BTN_GHOST_HOVER, text_color=TEXT_MAIN
+            command=self._sync_llm_config, width=105, height=28, corner_radius=4,
+            fg_color=BG_INPUT, button_color=BTN_GHOST_HOVER, text_color=TEXT_MAIN,
         ).pack(side=tk.LEFT, padx=(0, 14))
 
         ctk.CTkLabel(header, text="API Key:", font=ctk.CTkFont("Segoe UI", 12), text_color=TEXT_MUTED).pack(side=tk.LEFT, padx=(0, 6))
         api_entry = ctk.CTkEntry(
-            header, textvariable=self.api_key_var, show="*", height=30,
-            fg_color=BG_INPUT, border_color=BORDER, text_color=TEXT_MAIN, placeholder_text="Opcional si ya está en .env"
+            header, textvariable=self.api_key_var, show="*", height=28, corner_radius=4,
+            fg_color=BG_INPUT, border_color=BORDER, text_color=TEXT_MAIN, placeholder_text=".env",
         )
-        api_entry.pack(side=tk.LEFT, fill=tk.X, expand=True, padx=(0, 14))
+        api_entry.pack(side=tk.LEFT, fill=tk.X, expand=True, padx=(0, 12))
         api_entry.bind("<FocusOut>", lambda _e: self._sync_llm_config())
         api_entry.bind("<Return>", lambda _e: self._sync_llm_config())
 
-        self.ctx_lbl = ctk.CTkLabel(frame, text="Contexto: Ningún evento seleccionado", font=ctk.CTkFont("Segoe UI", 12), text_color=TEXT_MUTED)
-        self.ctx_lbl.pack(anchor=tk.W, padx=22, pady=(0, 6))
+        self.ctx_lbl = ctk.CTkLabel(frame, text=self._tr("ctx_none"), font=ctk.CTkFont("Segoe UI", 12), text_color=TEXT_MUTED)
+        self.ctx_lbl.pack(anchor=tk.W, padx=16, pady=(0, 6))
 
         self.chat_box = ctk.CTkTextbox(
             frame, fg_color=BG_CARD, text_color=TEXT_MAIN, border_width=1, border_color=BORDER,
-            corner_radius=10, font=ctk.CTkFont("Segoe UI", 13), wrap="word"
+            corner_radius=4, font=ctk.CTkFont("Segoe UI", 13), wrap="word",
         )
-        self.chat_box.pack(fill=tk.BOTH, expand=True, padx=20, pady=(0, 12))
-        self.chat_box.insert("1.0", "Selecciona cualquier detección en Monitor y pregunta aquí si es segura, qué está haciendo o si conviene revertirla.\n\n")
+        self.chat_box.pack(fill=tk.BOTH, expand=True, padx=14, pady=(0, 10))
+        self.chat_box.insert("1.0", self._tr("chat_intro"))
         self.chat_box.configure(state="disabled")
 
         input_row = ctk.CTkFrame(frame, fg_color="transparent")
-        input_row.pack(fill=tk.X, padx=20, pady=(0, 18))
+        input_row.pack(fill=tk.X, padx=14, pady=(0, 14))
 
         self.ai_entry = ctk.CTkEntry(
-            input_row, height=38, corner_radius=8, fg_color=BG_CARD, border_color=BORDER,
-            text_color=TEXT_MAIN, font=ctk.CTkFont("Segoe UI", 13)
+            input_row, height=34, corner_radius=4, fg_color=BG_CARD, border_color=BORDER,
+            text_color=TEXT_MAIN, font=ctk.CTkFont("Segoe UI", 12),
         )
-        self.ai_entry.insert(0, "¿Qué está haciendo este proceso? ¿Es seguro o lo revierto?")
-        self.ai_entry.pack(side=tk.LEFT, fill=tk.X, expand=True, padx=(0, 10))
+        self.ai_entry.insert(0, self._tr("default_q"))
+        self.ai_entry.pack(side=tk.LEFT, fill=tk.X, expand=True, padx=(0, 8))
         self.ai_entry.bind("<Return>", lambda _e: self._ask_ai())
 
         self.btn_ask = ctk.CTkButton(
-            input_row, text="Enviar", width=100, height=38, corner_radius=8,
-            fg_color=BTN_PRIMARY, hover_color="#d4d4d8", text_color=BTN_PRIMARY_TEXT,
-            font=ctk.CTkFont("Segoe UI", 13, "bold"), command=self._ask_ai
+            input_row, text=self._tr("send"), width=90, height=34, corner_radius=4,
+            fg_color=BTN_PRIMARY, hover_color="#cfc7b2", text_color=BTN_PRIMARY_TEXT,
+            font=ctk.CTkFont("Segoe UI", 12, "bold"), command=self._ask_ai,
         )
         self.btn_ask.pack(side=tk.RIGHT)
 
@@ -572,24 +509,24 @@ class EDRGuiApp:
         self.tabs["logs"] = frame
 
         top = ctk.CTkFrame(frame, fg_color="transparent")
-        top.pack(fill=tk.X, padx=20, pady=(18, 8))
+        top.pack(fill=tk.X, padx=14, pady=(12, 6))
         watch_info = ", ".join(dict.fromkeys([WATCH_DIR] + EXTRA_WATCH_DIRS))
         self.lbl_watching = ctk.CTkLabel(top, text=f"{self._tr('watching')}: {watch_info}", font=ctk.CTkFont("Segoe UI", 12), text_color=TEXT_MUTED)
         self.lbl_watching.pack(side=tk.LEFT)
 
         self.log_box = ctk.CTkTextbox(
             frame, fg_color=BG_CARD, text_color=TEXT_MUTED, border_width=1, border_color=BORDER,
-            corner_radius=10, font=ctk.CTkFont("Consolas", 12), wrap="word"
+            corner_radius=4, font=ctk.CTkFont("Consolas", 12), wrap="word",
         )
-        self.log_box.pack(fill=tk.BOTH, expand=True, padx=20, pady=(0, 18))
+        self.log_box.pack(fill=tk.BOTH, expand=True, padx=14, pady=(0, 14))
         self.log_box.configure(state="disabled")
 
     def _stat_item(self, parent, title: str, value: str):
         box = ctk.CTkFrame(parent, fg_color="transparent")
-        box.pack(side=tk.LEFT, padx=16, pady=10)
-        title_lbl = ctk.CTkLabel(box, text=title, font=ctk.CTkFont("Segoe UI", 11), text_color=TEXT_MUTED)
+        box.pack(side=tk.LEFT, padx=14, pady=8)
+        title_lbl = ctk.CTkLabel(box, text=title, font=ctk.CTkFont("Segoe UI", 10), text_color=TEXT_MUTED)
         title_lbl.pack(anchor=tk.W)
-        lbl = ctk.CTkLabel(box, text=value, font=ctk.CTkFont("Segoe UI", 16, "bold"), text_color=TEXT_MAIN)
+        lbl = ctk.CTkLabel(box, text=value, font=ctk.CTkFont("Georgia", 15, "bold"), text_color=TEXT_MAIN)
         lbl.pack(anchor=tk.W)
         return lbl, title_lbl
 
@@ -618,45 +555,6 @@ class EDRGuiApp:
             self.log_box.delete("1.0", f"{line_count - 400}.0")
         self.log_box.see("end")
         self.log_box.configure(state="disabled")
-
-    def _is_sysmon_installed(self) -> bool:
-        for svc in ("Sysmon64", "Sysmon"):
-            res = subprocess.run(
-                ["sc", "query", svc],
-                capture_output=True,
-                text=True,
-                creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
-            )
-            if res.returncode == 0:
-                return True
-        return False
-
-    def _auto_install_sysmon(self) -> bool:
-        try:
-            self._append_log("[SETUP] Instalando Sysmon...")
-            subprocess.run(
-                ["winget", "install", "Microsoft.Sysinternals.Sysmon", "--accept-package-agreements", "--accept-source-agreements"],
-                check=False,
-                creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
-            )
-            winget_pkg = os.path.join(os.environ.get("LOCALAPPDATA", ""), "Microsoft", "WinGet", "Packages")
-            sysmon_exe = None
-            for root_dir, _dirs, files in os.walk(winget_pkg):
-                if "Sysmon64.exe" in files:
-                    sysmon_exe = os.path.join(root_dir, "Sysmon64.exe")
-                    break
-            if not sysmon_exe:
-                return False
-            res = subprocess.run(
-                [sysmon_exe, "-accepteula", "-i", SYSMON_CONFIG_PATH],
-                capture_output=True,
-                text=True,
-                creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
-            )
-            return res.returncode == 0 or self._is_sysmon_installed()
-        except Exception as exc:
-            self._append_log(f"[SETUP] Error instalando Sysmon: {exc}")
-            return False
 
     def _on_lang_change(self, _value: str):
         save_user_settings({"language": self.lang_var.get()})
@@ -717,6 +615,41 @@ class EDRGuiApp:
             self.stop_monitoring()
             self.root.after(150, self.start_monitoring)
 
+    def _is_sysmon_installed(self) -> bool:
+        for svc in ("Sysmon64", "Sysmon"):
+            res = subprocess.run(
+                ["sc", "query", svc], capture_output=True, text=True,
+                creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
+            )
+            if res.returncode == 0:
+                return True
+        return False
+
+    def _auto_install_sysmon(self) -> bool:
+        try:
+            self._append_log("[SETUP] Installing Sysmon...")
+            subprocess.run(
+                ["winget", "install", "Microsoft.Sysinternals.Sysmon", "--accept-package-agreements", "--accept-source-agreements"],
+                check=False, creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
+            )
+            winget_pkg = os.path.join(os.environ.get("LOCALAPPDATA", ""), "Microsoft", "WinGet", "Packages")
+            sysmon_exe = None
+            for root_dir, _dirs, files in os.walk(winget_pkg):
+                if "Sysmon64.exe" in files:
+                    sysmon_exe = os.path.join(root_dir, "Sysmon64.exe")
+                    break
+            if not sysmon_exe:
+                return False
+            res = subprocess.run(
+                [sysmon_exe, "-accepteula", "-i", SYSMON_CONFIG_PATH],
+                capture_output=True, text=True,
+                creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
+            )
+            return res.returncode == 0 or self._is_sysmon_installed()
+        except Exception as exc:
+            self._append_log(f"[SETUP] Sysmon install error: {exc}")
+            return False
+
     def toggle_monitoring(self):
         if self.sensor is None:
             self.start_monitoring()
@@ -729,8 +662,8 @@ class EDRGuiApp:
         mode = self.mode_var.get().lower()
         if mode == "etw" and not self._is_sysmon_installed():
             install_now = messagebox.askyesno(
-                "Sysmon requerido para ETW",
-                "Sysmon no está instalado todavía.\n\n¿Instalarlo ahora (Sí) o usar Userspace (No)?",
+                "Sysmon required for ETW",
+                "Sysmon is not installed yet.\n\nInstall it automatically now (Yes) or use Userspace mode (No)?",
             )
             if install_now:
                 if not self._auto_install_sysmon():
@@ -751,7 +684,7 @@ class EDRGuiApp:
 
         self.status_dot.configure(text_color=DOT_GREEN)
         self.status_lbl.configure(text=f"{self._tr('active')} · {mode.upper()}", text_color=TEXT_MAIN)
-        self.btn_toggle.configure(text=self._tr("stop"), fg_color="#3f1d1d", hover_color="#5c2626", text_color="#fca5a5")
+        self.btn_toggle.configure(text=self._tr("stop"), fg_color="#3b1c1c", hover_color="#542626", text_color="#e5988b")
 
     def stop_monitoring(self):
         if self.sensor is not None:
@@ -759,7 +692,7 @@ class EDRGuiApp:
             self.sensor = None
         self.status_dot.configure(text_color=DOT_RED)
         self.status_lbl.configure(text=self._tr("stopped"), text_color=TEXT_MUTED)
-        self.btn_toggle.configure(text=self._tr("start"), fg_color=BTN_PRIMARY, hover_color="#d4d4d8", text_color=BTN_PRIMARY_TEXT)
+        self.btn_toggle.configure(text=self._tr("start"), fg_color=BTN_PRIMARY, hover_color="#cfc7b2", text_color=BTN_PRIMARY_TEXT)
 
     def _on_alert_threadsafe(self, alert: Dict):
         self.root.after(0, self._add_alert, alert)
@@ -805,26 +738,26 @@ class EDRGuiApp:
         origin_app = alert.get("origin_app", alert["process_name"])
         decoded = alert.get("decoded_cmd", "")
         self.ctx_lbl.configure(
-            text=f"Contexto: {alert['event_type']} · {origin_app} · PID {alert['pid']} · {alert['technique_id']}"
+            text=f"{alert['event_type']} · {origin_app} · PID {alert['pid']} · {alert['technique_id']}"
         )
 
-        decoded_block = f"\nScript decodificado (Base64)\n----------------------------\n{decoded}\n" if decoded else ""
+        decoded_block = f"\nDecoded Base64\n--------------\n{decoded}\n" if decoded else ""
         content = (
-            f"Veredicto     : {alert['verdict'].upper()} ({alert['severity'].upper()})\n"
-            f"App / Origen  : {origin_app}\n"
-            f"Fecha         : {alert['timestamp']}\n"
-            f"Evento        : {alert['event_type']}\n"
+            f"Verdict       : {alert['verdict'].upper()} ({alert['severity'].upper()})\n"
+            f"Origin / App  : {origin_app}\n"
+            f"Timestamp     : {alert['timestamp']}\n"
+            f"Event         : {alert['event_type']}\n"
             f"MITRE         : {alert['technique_id']} - {alert['technique_title']} ({alert['score']})\n"
-            f"Proceso       : {alert['process_name']} (PID {alert['pid']})\n"
-            f"Comando/Ruta  : {alert['cmdline']}\n"
-            f"Acción        : {alert['action_status']}\n"
-            f"Notificado    : {', '.join(alert['channels'])}\n"
-            f"Informe       : {alert['report_path']}\n\n"
-            f"Análisis\n"
+            f"Process       : {alert['process_name']} (PID {alert['pid']})\n"
+            f"Command/Path  : {alert['cmdline']}\n"
+            f"Action        : {alert['action_status']}\n"
+            f"Notified      : {', '.join(alert['channels'])}\n"
+            f"Report        : {alert['report_path']}\n\n"
+            f"Analysis\n"
             f"--------\n{alert['explanation']}\n"
             f"{decoded_block}\n"
-            f"Árbol de procesos\n"
-            f"-----------------\n{alert['tree_text']}\n"
+            f"Process Tree\n"
+            f"------------\n{alert['tree_text']}\n"
         )
         self.detail_box.configure(state="normal")
         self.detail_box.delete("1.0", "end")
@@ -840,7 +773,7 @@ class EDRGuiApp:
             self._append_log(f"[MANUAL] {resume_process(self.selected_pid)}")
 
     def _action_kill(self):
-        if self.selected_pid > 0 and messagebox.askyesno("Confirmar", f"¿Terminar el proceso PID {self.selected_pid}?"):
+        if self.selected_pid > 0 and messagebox.askyesno("Confirm", f"Terminate PID {self.selected_pid}?"):
             self._append_log(f"[MANUAL] {kill_process(self.selected_pid)}")
 
     def _action_ignore_app(self):
@@ -851,7 +784,7 @@ class EDRGuiApp:
             self.agent.ignore_origin(origin)
             if self.selected_pid > 0:
                 resume_process(self.selected_pid)
-            self._append_log(f"[WHITELIST] App ignorada en esta sesión: {origin}")
+            self._append_log(f"[WHITELIST] Ignored for session & saved: {origin}")
 
     def _sync_llm_config(self, _value=None):
         prov = self.llm_var.get()
@@ -878,7 +811,7 @@ class EDRGuiApp:
 
         self.btn_ask.configure(state="disabled", text="...")
         self.chat_box.configure(state="normal")
-        self.chat_box.insert("end", f"Tú: {q}\n")
+        self.chat_box.insert("end", f"> {q}\n")
         self.chat_box.see("end")
         self.chat_box.configure(state="disabled")
 
@@ -889,9 +822,9 @@ class EDRGuiApp:
         threading.Thread(target=_worker, daemon=True).start()
 
     def _show_ai_answer(self, prov: str, answer: str):
-        self.btn_ask.configure(state="normal", text="Enviar")
+        self.btn_ask.configure(state="normal", text=self._tr("send"))
         self.chat_box.configure(state="normal")
-        self.chat_box.insert("end", f"{prov.upper()}: {answer}\n\n")
+        self.chat_box.insert("end", f"[{prov.upper()}]\n{answer}\n\n")
         self.chat_box.see("end")
         self.chat_box.configure(state="disabled")
 
@@ -899,9 +832,9 @@ class EDRGuiApp:
         if self.sensor is None:
             self.start_monitoring()
         messagebox.showinfo(
-            "Segundo plano",
-            "El EDR seguirá activo en segundo plano enviando alertas a Discord/Telegram e incidents/.\n\n"
-            "Para detenerlo usa scripts\\stop_background.ps1.",
+            "Background",
+            "Windows AI EDR will keep monitoring in the background.\n"
+            "Use scripts\\stop_background.ps1 to stop it later.",
         )
         self.root.withdraw()
 
@@ -920,9 +853,10 @@ class EDRGuiApp:
         self.lbl_total.configure(text="0")
         self.lbl_crit.configure(text="0")
         self.lbl_frozen.configure(text="0")
-        self.ctx_lbl.configure(text="Contexto: Ningún evento seleccionado")
+        self.ctx_lbl.configure(text=self._tr("ctx_none"))
         self.detail_box.configure(state="normal")
         self.detail_box.delete("1.0", "end")
+        self.detail_box.insert("1.0", self._tr("detail_empty"))
         self.detail_box.configure(state="disabled")
 
     def _on_close(self):
